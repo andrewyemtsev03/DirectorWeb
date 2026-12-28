@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Director AI: describe your project, direct an AI crew</title>
+<meta name="description" content="Director AI is a desktop app. Describe a website, game, story or other project, and an AI lead plans it and brings in a crew of AI agents to work on it.">
+<meta name="theme-color" content="#050308">
+<meta name="color-scheme" content="dark">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Director AI">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="You bring the idea. An AI crew makes it with you.">
+<meta property="og:description" content="Describe a project, and an AI lead plans it and runs the crew. You make the choices. A desktop app for Windows, macOS and Linux.">
+<meta name="twitter:card" content="summary">
+<!-- Add once the site has an address, because these need full URLs: canonical, og:url, og:image (then twitter:card can be summary_large_image). -->
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<link rel="icon" href="favicon-48.png" sizes="48x48" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preload" href="fonts/saira-latin-wdth-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/geist-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script>document.documentElement.classList.add('js')</script>
+<script src="light.js" defer></script>
+<script src="main.js" defer></script>
+</head>
+<body id="top">
+<a class="skip" href="#main">Skip to main content</a>
+<canvas class="silk" aria-hidden="true"></canvas>
+
+<header class="bar">
+  <a class="brand" href="#top"><img src="logo.svg" alt="" width="34" height="34">Director AI</a>
+  <button class="menu-button" type="button" aria-expanded="false" aria-controls="menu" aria-label="Open menu"><i></i><i></i></button>
+  <nav id="menu" aria-label="Main">
+    <a href="#how-it-works">How it works</a>
+    <a href="#examples">What you can make</a>
+    <a href="#crew">The crew</a>
+    <a href="#tools">Tools</a>
+    <a href="#questions">Questions</a>
+    <a class="btn main small" href="#download">Download</a>
+  </nav>
+</header>
+
+<main id="main" tabindex="-1">
+
+<section class="hero scene" data-wa="19" data-wb="2.5" data-spread="1.16" data-flow="1">
+  <canvas class="light" aria-hidden="true"></canvas>
+  <div class="hero-text">
+    <h1><span>You bring the idea.</span> <span>An AI crew makes it with you.</span></h1>
+    <p class="lead">Director AI is a desktop app: describe a website, game, story or other project, and an AI lead plans the work and brings in a crew of AI agents to do it.</p>
+    <div class="actions">
+      <a class="btn main big" href="#download">Download Director AI</a>
+      <a class="more" href="#how-it-works">See how it works</a>
+    </div>
+    <p class="fine">For Windows, macOS and Linux</p>
+  </div>
+  <div class="mark" aria-hidden="true"><b></b><img src="logo.svg" alt="" width="124" height="124"><i data-a></i></div>
+  <i class="split" data-b aria-hidden="true"></i>
+  <div class="window-room">
+    <figure class="window">
+      <i data-f0></i><i data-f1></i>
+      <img src="media/app/studio.webp" width="3200" height="2000" fetchpriority="high" alt="The Director AI window. On the left, the Director shows three art styles for a lighthouse game and asks which to use. On the right, three agents are working, one is waiting for review, one is next and one is finished.">
+    </figure>
+  </div>
+</section>
+
+<section class="how wrap" id="how-it-works">
+  <div class="how-head">
+    <h2>From idea to finished project</h2>
+    <p class="lead">Director AI, or DAI for short, starts with a conversation. The AI you talk to is called the Director, and it leads the crew.</p>
+  </div>
+  <div class="track">
+    <svg class="across" viewBox="0 0 1200 136" preserveAspectRatio="none" aria-hidden="true"><path style="--c:var(--p0)" d="M290 68C400 68 390 12 500 12H770C880 12 870 68 980 68"/><path style="--c:var(--p1)" d="M290 68C400 68 390 28 500 28H770C880 28 870 68 980 68"/><path style="--c:var(--p2)" d="M290 68C400 68 390 44 500 44H770C880 44 870 68 980 68"/><path style="--c:var(--p3)" d="M290 68C400 68 390 60 500 60H770C880 60 870 68 980 68"/><path style="--c:var(--p4)" d="M290 68C400 68 390 76 500 76H770C880 76 870 68 980 68"/><path style="--c:var(--p5)" d="M290 68C400 68 390 92 500 92H770C880 92 870 68 980 68"/><path style="--c:var(--p6)" d="M290 68C400 68 390 108 500 108H770C880 108 870 68 980 68"/><path style="--c:var(--p7)" d="M290 68C400 68 390 124 500 124H770C880 124 870 68 980 68"/><path class="one" d="M0 68H300"/><path class="one" d="M970 68H1200"/></svg>
+    <svg class="across pulse" viewBox="0 0 1200 136" preserveAspectRatio="none" aria-hidden="true"><path style="--c:var(--p0)" d="M290 68C400 68 390 12 500 12H770C880 12 870 68 980 68"/><path style="--c:var(--p1)" d="M290 68C400 68 390 28 500 28H770C880 28 870 68 980 68"/><path style="--c:var(--p2)" d="M290 68C400 68 390 44 500 44H770C880 44 870 68 980 68"/><path style="--c:var(--p3)" d="M290 68C400 68 390 60 500 60H770C880 60 870 68 980 68"/><path style="--c:var(--p4)" d="M290 68C400 68 390 76 500 76H770C880 76 870 68 980 68"/><path style="--c:var(--p5)" d="M290 68C400 68 390 92 500 92H770C880 92 870 68 980 68"/><path style="--c:var(--p6)" d="M290 68C400 68 390 108 500 108H770C880 108 870 68 980 68"/><path style="--c:var(--p7)" d="M290 68C400 68 390 124 500 124H770C880 124 870 68 980 68"/><path class="one" d="M0 68H300"/><path class="one" d="M970 68H1200"/></svg>
+    <svg class="down" viewBox="0 0 56 1200" preserveAspectRatio="none" aria-hidden="true"><path style="--c:var(--p0)" d="M28 280C28 380 6 370 6 470V760C6 860 28 850 28 950"/><path style="--c:var(--p1)" d="M28 280C28 380 12.3 370 12.3 470V760C12.3 860 28 850 28 950"/><path style="--c:var(--p2)" d="M28 280C28 380 18.6 370 18.6 470V760C18.6 860 28 850 28 950"/><path style="--c:var(--p3)" d="M28 280C28 380 24.9 370 24.9 470V760C24.9 860 28 850 28 950"/><path style="--c:var(--p4)" d="M28 280C28 380 31.2 370 31.2 470V760C31.2 860 28 850 28 950"/><path style="--c:var(--p5)" d="M28 280C28 380 37.5 370 37.5 470V760C37.5 860 28 850 28 950"/><path style="--c:var(--p6)" d="M28 280C28 380 43.8 370 43.8 470V760C43.8 860 28 850 28 950"/><path style="--c:var(--p7)" d="M28 280C28 380 50.1 370 50.1 470V760C50.1 860 28 850 28 950"/><path class="one" d="M28 0V290"/><path class="one" d="M28 940V1200"/></svg>
+    <svg class="down pulse" viewBox="0 0 56 1200" preserveAspectRatio="none" aria-hidden="true"><path style="--c:var(--p0)" d="M28 280C28 380 6 370 6 470V760C6 860 28 850 28 950"/><path style="--c:var(--p1)" d="M28 280C28 380 12.3 370 12.3 470V760C12.3 860 28 850 28 950"/><path style="--c:var(--p2)" d="M28 280C28 380 18.6 370 18.6 470V760C18.6 860 28 850 28 950"/><path style="--c:var(--p3)" d="M28 280C28 380 24.9 370 24.9 470V760C24.9 860 28 850 28 950"/><path style="--c:var(--p4)" d="M28 280C28 380 31.2 370 31.2 470V760C31.2 860 28 850 28 950"/><path style="--c:var(--p5)" d="M28 280C28 380 37.5 370 37.5 470V760C37.5 860 28 850 28 950"/><path style="--c:var(--p6)" d="M28 280C28 380 43.8 370 43.8 470V760C43.8 860 28 850 28 950"/><path style="--c:var(--p7)" d="M28 280C28 380 50.1 370 50.1 470V760C50.1 860 28 850 28 950"/><path class="one" d="M28 0V290"/><path class="one" d="M28 940V1200"/></svg>
+    <ol>
+      <li><h3>Describe it</h3><p>Tell the Director what you want to make, in your own words. It asks about your goals.</p></li>
+      <li><h3>Get a plan and a crew</h3><p>The Director makes a plan and gives the work to a crew of AI agents. An agent is an AI helper that takes on one part of the job.</p></li>
+      <li><h3>Steer as they work</h3><p>The agents work at the same time. You answer questions, choose between looks and give notes along the way.</p></li>
+      <li><h3>See it come together</h3><p>The Director reviews the results and puts them together. You look, and ask for changes until it’s right.</p></li>
+    </ol>
+  </div>
+</section>
+
+<section class="examples wrap" id="examples">
+  <div class="examples-head">
+    <h2>What would you ask for?</h2>
+    <p class="lead">Games, websites, apps, reports, spreadsheets, pitch decks, campaigns and more. Here are some ways you might begin.</p>
+    <p class="fine">Example requests, written by us. These are not customer projects.</p>
+  </div>
+  <ul class="asks">
+    <li style="--c:var(--p0)"><h3>A game</h3><blockquote>“Make a small, cozy game about a lighthouse keeper who guides one lost ship home each night. Show me a few art styles before you start.”</blockquote></li>
+    <li style="--c:var(--p3)"><h3>A website</h3><blockquote>“Make a one-page website for my bakery with our menu, opening hours and address. It should feel warm and a little old-fashioned.”</blockquote></li>
+    <li style="--c:var(--p5)"><h3>Writing</h3><blockquote>“Write a six-chapter children’s story about a fox who is afraid of the dark. Give me two different openings to choose from.”</blockquote></li>
+    <li style="--c:var(--p1)"><h3>Research</h3><blockquote>“Compare ways a small town could waste less food. Explain the good and bad sides of each, then sum it up on one page for our next meeting.”</blockquote></li>
+    <li style="--c:var(--p7)"><h3>Software</h3><blockquote>“Build a simple tool for my bike repair shop. I want to log each job and see at a glance which ones are waiting for parts.”</blockquote></li>
+  </ul>
+</section>
+
+<section class="crew scene" id="crew" data-wa="38" data-wb="3" data-spread="1.1" data-flow="1">
+  <canvas class="light" aria-hidden="true"></canvas>
+  <div class="wrap">
+    <h2>Many hands, one lead</h2>
+    <div class="crew-light" aria-hidden="true"><i data-a></i><i data-b></i></div>
+    <figure class="glass-shot crew-shot">
+      <i data-f0></i><i data-f1></i>
+      <img src="media/app/crew.webp" width="1686" height="1104" loading="lazy" decoding="async" alt="Crew cards for the Lighthouse game: Priya, Noor and Tomas are working, Kofi’s sound work waits for the Director to check, Elena is up next and Jonas is finished.">
+    </figure>
+    <div class="crew-points">
+      <div><h3>Working at the same time</h3><p>On a game, one agent might write the story while another builds the first level.</p></div>
+      <div><h3>Out of each other’s way</h3><p>By default, each agent works in a separate copy of your project, so they don’t disturb each other.</p></div>
+      <div><h3>Reviewed before it goes in</h3><p>The Director reviews an agent’s work before adding it to your project.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="charge wrap" id="in-charge">
+  <h2>The final cut is yours</h2>
+  <div class="charge-grid">
+    <figure class="glass-shot shot-choice"><img src="media/app/choice.webp" width="1418" height="1168" loading="lazy" decoding="async" alt="A card asking “Which look should Lighthouse have?” with three pictures of the same scene. The paper cutout style is circled and the pixel style is crossed out."></figure>
+    <div class="say say-look">
+      <h3>Pick the look</h3><p>Compare different looks and choose the one you like.</p>
+      <h3>Peek early</h3><p>Preview work before it’s finished, while there’s still time to change direction.</p>
+    </div>
+    <div class="say say-draw">
+      <h3><span class="ringed">Draw on the problem<svg viewBox="0 0 400 100" preserveAspectRatio="none" aria-hidden="true"><path pathLength="100" d="M352 17C270 1 120 -1 50 17C4 30 -4 62 34 79C98 101 296 103 362 78C408 58 396 25 330 12C300 6 262 4 236 6"/></svg></span></h3>
+      <p>Press <kbd>F6</kbd> on a preview, draw around what’s wrong and send a note. This works in the app’s own window, which you can turn on in Settings.</p>
+    </div>
+    <figure class="phone"><img src="media/app/phone.webp" width="1170" height="2532" loading="lazy" decoding="async" alt="Director AI on a phone. The Director asks how the game should end, and “The whole harbor lights up” is selected."></figure>
+    <div class="say say-phone">
+      <h3>Check in from your phone</h3><p>Talk to the Director, answer questions and look at the work from your phone. It connects through Tailscale, a private network between your own devices.</p>
+    </div>
+    <div class="undo">
+      <figure class="glass-shot"><img src="media/app/history.webp" width="1290" height="774" loading="lazy" decoding="async" alt="The project history: six changes with a time and an Undo button each, five of them marked with the name and color of the agent who made them."></figure>
+      <div class="say"><h3>Undo it</h3><p>Your project keeps a history, so you can look back at changes and undo them.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="tools wrap" id="tools">
+  <div class="tools-head">
+    <h2>Works with Claude and ChatGPT</h2>
+    <p class="lead">Your crew can include agents from either one, or both. ChatGPT also makes the pictures, such as concept art: early images that explore how something could look.</p>
+  </div>
+  <h3>Connect the tools you use</h3>
+  <dl>
+    <div style="--c:var(--p0)"><dt>Game engines</dt><dd>Unreal</dd><dd>Unity</dd><dd>Godot</dd></div>
+    <div style="--c:var(--p1)"><dt>3D</dt><dd>Blender</dd><dd>Meshy</dd><dd>Tripo</dd></div>
+    <div style="--c:var(--p5)"><dt>Design and pixel art</dt><dd>Figma</dd><dd>PixelLab</dd></div>
+    <div style="--c:var(--p7)"><dt>Voice and sound</dt><dd>ElevenLabs</dd></div>
+    <div style="--c:var(--p3)"><dt>Checking websites</dt><dd>Playwright</dd><dd>Chrome DevTools</dd></div>
+  </dl>
+  <p class="github">You can also send your project to GitHub, a service for storing and sharing code.</p>
+</section>
+
+<section class="questions wrap" id="questions">
+  <h2>Good questions</h2>
+  <div class="qa">
+    <details open><summary><h3>Do I need to know how to code?</h3></summary><p>No. You describe what you want in your own words. The first setup does have a few technical steps, and we list them under <a href="#download">Download</a>.</p></details>
+    <details><summary><h3>Do I need a Claude or ChatGPT account?</h3></summary><p>Yes, at least one of them. By default, agents use the Claude or ChatGPT subscription you’re signed in to. If it reaches its limit, those agents wait and then carry on. You need ChatGPT for pictures.</p></details>
+    <details><summary><h3>Where are my files, and who sees my work?</h3></summary><p>Your chats, pictures and tool keys are plain files on your own computer. The work itself is sent to the AI services you use. If you choose to use GitHub or agents that run in the cloud, work is sent there too.</p></details>
+    <details><summary><h3>What if the AI gets something wrong?</h3></summary><p>It can happen. The Director reviews work before it goes in, but check the result yourself too. You can ask for changes or undo them.</p></details>
+  </div>
+</section>
+
+<section class="get scene" id="download" data-wa="120" data-wb="13" data-spread="1" data-flow="-1">
+  <canvas class="light" aria-hidden="true"></canvas>
+  <i class="get-f0" data-f0 aria-hidden="true"></i><i class="get-f1" data-f1 aria-hidden="true"></i><i class="get-out" data-a aria-hidden="true"></i>
+  <div class="wrap">
+    <div class="mark" aria-hidden="true"><b></b><img src="logo.svg" alt="" width="124" height="124"><i data-b></i></div>
+    <h2>What’s your first project?</h2>
+    <p class="lead">Download Director AI, describe your idea and meet your crew.</p>
+    <!-- THE DOWNLOAD ADDRESS. This is the only place it appears; change it here. -->
+    <a class="btn main big" id="download-link" href="https://github.com/andrewyemtsev03/Director">Download from GitHub</a>
+    <p class="fine">A zip file for Windows, macOS and Linux</p>
+
+    <div class="before" id="before-you-start">
+      <div class="needs">
+        <h3>Before you start</h3>
+        <p>There’s no installer yet, so the first setup takes a little patience. You need three things:</p>
+        <ul>
+          <li><strong><a href="https://nodejs.org/en/download">Node.js</a> 22 or newer</strong>, which the app runs on. On Windows, the start file offers to install it for you.</li>
+          <li><strong><a href="https://git-scm.com/downloads">Git</a></strong>, which keeps your project’s history.</li>
+          <li><strong>The <a href="https://code.claude.com/docs/en/setup">Claude CLI</a> or the <a href="https://developers.openai.com/codex/cli">ChatGPT CLI (called Codex)</a></strong>, signed in to your account. One is enough.</li>
+        </ul>
+        <p class="fine">What’s a CLI? A program you use by typing commands in a text window. Once it’s set up, you talk to your crew in Director AI instead.</p>
+      </div>
+      <div class="start">
+        <h3>Then start the app</h3>
+        <ol>
+          <li>On the GitHub page, choose <strong>Code</strong>, then <strong>Download ZIP</strong>.</li>
+          <li>Unzip the folder anywhere you like.</li>
+          <li>On Windows, double-click <code>Start Director.bat</code>. On macOS or Linux, run <code>./start.sh</code> in a terminal.</li>
+          <li>If the app shows <strong>Sign in</strong>, click it and follow the steps.</li>
+        </ol>
+        <p class="fine">The download still uses the app’s earlier name, Director. It’s the same app.</p>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="wrap">
+  <div><p class="brand"><img src="logo.svg" alt="" width="34" height="34">Director AI</p><p>A desktop app for making things with a crew of AI agents.</p></div>
+  <nav aria-label="Footer"><a href="#how-it-works">How it works</a><a href="#examples">What you can make</a><a href="#questions">Questions</a><a href="#download">Download</a></nav>
+  <p class="fine">Product names mentioned on this page belong to their owners. Mentioning them does not mean they endorse Director AI.</p>
+</footer>
+</body>
+</html>
