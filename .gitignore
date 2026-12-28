@@ -1,0 +1,36 @@
+# Dependencies and build output
+node_modules/
+dist/
+/build/
+.cache/
+*.log
+
+# Unity
+/[Ll]ibrary/
+/*/[Ll]ibrary/Artifacts/
+/*/[Ll]ibrary/PackageCache/
+/*/[Ll]ibrary/ShaderCache/
+/*/[Ll]ibrary/Bee/
+/[Tt]emp/
+/[Oo]bj/
+/[Ll]ogs/
+/[Uu]ser[Ss]ettings/
+
+# Unreal
+Binaries/
+DerivedDataCache/
+Intermediate/
+/Saved/
+
+# Godot
+.godot/
+.import/
+
+# Editors, systems and secrets
+.vs/
+.idea/
+.DS_Store
+Thumbs.db
+.env
+.env.*
+!.env.example
