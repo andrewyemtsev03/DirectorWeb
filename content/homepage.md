@@ -3,8 +3,8 @@
 **How to read this file (not page text)**
 
 - Text after a **Label:** is page text. Lines starting with *Build note* are instructions and never appear on the page.
-- `[NEEDS ANSWER: ...]` is a fact only the owner can supply. Show the marker visibly in drafts; replace every one before publishing.
 - "Director AI" is the product and "DAI" is its short form. "The Director" is only the AI lead inside the app.
+- Facts we don't have yet are left off the page and listed at the end, under "Not for the page".
 
 ---
 
@@ -16,7 +16,7 @@
 
 **Social sharing title:** You bring the idea. An AI crew makes it with you.
 
-**Social sharing description:** Director AI is a desktop app for making websites, games, software, writing and more with a crew of AI agents. You make the choices.
+**Social sharing description:** Describe a project, and an AI lead plans it and runs the crew. You make the choices. A desktop app for Windows, macOS and Linux.
 
 ---
 
@@ -45,41 +45,17 @@
 
 ### Hero
 
-*Build note: use Option A unless the owner picks another. The buttons and the small line are the same for all three.*
-
-#### Option A: the partnership (RECOMMENDED)
-
 **Headline:** You bring the idea. An AI crew makes it with you.
 
 **Supporting sentence:** Director AI is a desktop app: describe a website, game, story or other project, and an AI lead plans the work and brings in a crew of AI agents to do it.
-
-*Why this one: the headline alone says what you do, what the app does and that AI is involved, so it works in five seconds. The film idea comes through in "crew" without needing an explanation. It also promises a shared effort, which the rest of the page backs up.*
-
-#### Option B: the director's chair
-
-**Headline:** You call the shots.
-
-**Supporting sentence:** Director AI is a desktop app that gives you a crew of AI agents for your project, led by one AI you talk to. You describe what you want, choose the look and give the notes.
-
-*Strongest film mood and the shortest line, but the headline doesn't say what the product is. A newcomer has to read the sentence below it.*
-
-#### Option C: the open question
-
-**Headline:** A game. A website. A story. What will you make?
-
-**Supporting sentence:** Tell Director AI about your project. This desktop app plans the work with you, then puts a crew of AI agents on it.
-
-*Shows range at once and invites the visitor in, but says least about how the app differs from other tools for making things.*
-
-#### Same for every option
 
 **Main button:** Download Director AI
 
 **Second link:** See how it works
 
-**Small line under the buttons:** [NEEDS ANSWER: supported systems and price, for example "For (system). (Price)."]
+**Small line under the buttons:** For Windows, macOS and Linux
 
-*Build note: the main button goes to `#download` until the owner supplies the download link, then straight to the file. The second link goes to `#how-it-works`.*
+*Build note: the main button goes to `#download`, where visitors see what they need before they leave for GitHub. The second link goes to `#how-it-works`.*
 
 ---
 
@@ -91,19 +67,19 @@
 
 **Step 1 heading:** Describe it
 
-**Step 1 text:** Tell the Director what you want to make, in your own words.
+**Step 1 text:** Tell the Director what you want to make, in your own words. It asks about your goals.
 
-**Step 2 heading:** Plan it together
+**Step 2 heading:** Get a plan and a crew
 
-**Step 2 text:** The Director talks it through with you, makes a plan and recruits a crew of AI agents. An agent is an AI helper that takes on one part of the work.
+**Step 2 text:** The Director makes a plan and gives the work to a crew of AI agents. An agent is an AI helper that takes on one part of the job.
 
-**Step 3 heading:** The crew gets to work
+**Step 3 heading:** Steer as they work
 
-**Step 3 text:** The agents work at the same time. You can preview unfinished work, choose between looks and give notes along the way.
+**Step 3 text:** The agents work at the same time. You answer questions, choose between looks and give notes along the way.
 
 **Step 4 heading:** See it come together
 
-**Step 4 text:** The Director reviews the agents' work before it goes into your project. You look at the result, ask for changes and approve it.
+**Step 4 text:** The Director reviews the results and puts them together. You look, and ask for changes until it's right.
 
 ---
 
@@ -111,7 +87,7 @@
 
 **Heading:** What would you ask for?
 
-**Intro:** Director AI works on websites, games, software, writing, research, analysis and design. Here are some ways you might begin.
+**Intro:** Games, websites, apps, reports, spreadsheets, pitch decks, campaigns and more. Here are some ways you might begin.
 
 **Label shown with the examples:** Example requests, written by us. These are not customer projects.
 
@@ -141,27 +117,23 @@
 
 **Heading:** Many hands, one lead
 
-**Intro:** A project has many parts. DAI puts agents on them side by side, with the Director keeping the whole thing in view.
-
 **Point 1 heading:** Working at the same time
 
 **Point 1 text:** On a game, one agent might write the story while another builds the first level.
 
 **Point 2 heading:** Out of each other's way
 
-**Point 2 text:** Each agent works in its own copy of your project, so they don't disturb each other.
+**Point 2 text:** By default, each agent works in a separate copy of your project, so they don't disturb each other.
 
 **Point 3 heading:** Reviewed before it goes in
 
-**Point 3 text:** The Director reviews an agent's work before it becomes part of your project.
+**Point 3 text:** The Director reviews an agent's work before adding it to your project.
 
 ---
 
 ## 6. You stay in charge (`#in-charge`)
 
 **Heading:** The final cut is yours
-
-**Intro:** The crew does the work. You decide what feels right.
 
 **Point 1 heading:** Pick the look
 
@@ -171,13 +143,17 @@
 
 **Point 2 text:** Preview work before it's finished, while there's still time to change direction.
 
-**Point 3 heading:** Give notes
+**Point 3 heading:** Draw on the problem
 
-**Point 3 text:** Say what you'd change, in plain words. Approve it when you're happy.
+**Point 3 text:** Press F6 on a preview, draw around what's wrong and send a note. This works in the app's own window, which you can turn on in Settings.
 
-**Point 4 heading:** Undo it
+**Point 4 heading:** Check in from your phone
 
-**Point 4 text:** Changes are kept in your project's history and can be undone.
+**Point 4 text:** Talk to the Director, answer questions and look at the work from your phone. It connects through Tailscale, a private network between your own devices.
+
+**Point 5 heading:** Undo it
+
+**Point 5 text:** Your project keeps a history, so you can look back at changes and undo them.
 
 ---
 
@@ -185,11 +161,9 @@
 
 **Heading:** Works with Claude and ChatGPT
 
-**Intro:** Director AI works with both of these AI assistants. ChatGPT also paints pictures for your project, such as concept art: early pictures that explore how something could look.
+**Intro:** Your crew can include agents from either one, or both. ChatGPT also makes the pictures, such as concept art: early images that explore how something could look.
 
 **Tools subheading:** Connect the tools you use
-
-**Tools intro:** Working with specialist tools? You can connect these to DAI.
 
 | Group | Tools |
 |---|---|
@@ -199,9 +173,7 @@
 | Voice and sound | ElevenLabs |
 | Checking websites | Playwright, Chrome DevTools |
 
-**GitHub subheading:** Send it to GitHub
-
-**GitHub text:** You can send your project to GitHub, a service for storing and sharing code.
+**GitHub line:** You can also send your project to GitHub, a service for storing and sharing code.
 
 *Build note: set tool names as plain text. Don't use the companies' logos, and don't use words such as "partner" or "official".*
 
@@ -213,31 +185,21 @@
 
 **Question:** Do I need to know how to code?
 
-**Answer:** You start by describing what you want in your own words. The Director turns that into a plan and brings in the agents to work on it.
+**Answer:** No. You describe what you want in your own words. The first setup does have a few technical steps, and we list them under Download.
 
-**Question:** What is an AI agent?
-
-**Answer:** An AI helper that is given a job and works on it. In Director AI, several agents can work on different parts of your project at once.
-
-**Question:** What if the AI gets something wrong?
-
-**Answer:** It can happen. The Director reviews work before it goes in, but you should check the result too. You can ask for changes or undo them.
-
-**Question:** What does it cost?
-
-**Answer:** [NEEDS ANSWER: price of the app, and whether AI use costs extra]
-
-**Question:** Which computers does it run on?
-
-**Answer:** Director AI is a desktop app. [NEEDS ANSWER: supported systems and minimum versions]
+*Build note: link "Download" to `#download`.*
 
 **Question:** Do I need a Claude or ChatGPT account?
 
-**Answer:** Director AI works with both. [NEEDS ANSWER: which accounts or paid plans are required, and whether one of the two is enough]
+**Answer:** Yes, at least one of them. By default, agents use the Claude or ChatGPT subscription you're signed in to. If it reaches its limit, those agents wait and then carry on. You need ChatGPT for pictures.
 
-**Question:** What happens to my files and ideas?
+**Question:** Where are my files, and who sees my work?
 
-**Answer:** [NEEDS ANSWER: where projects are stored, what is sent to AI services, what the app collects, and a link to the privacy policy]
+**Answer:** Your chats, pictures and tool keys are plain files on your own computer. The work itself is sent to the AI services you use. If you choose to use GitHub or agents that run in the cloud, work is sent there too.
+
+**Question:** What if the AI gets something wrong?
+
+**Answer:** It can happen. The Director reviews work before it goes in, but check the result yourself too. You can ask for changes or undo them.
 
 ---
 
@@ -249,11 +211,41 @@
 
 **Text:** Download Director AI, describe your idea and meet your crew.
 
-**Button:** Download Director AI
+**Button:** Download from GitHub
 
-**Button link:** [NEEDS ANSWER: download link]
+**Button link:** https://github.com/andrewyemtsev03/Director
 
-**Small line under the button:** [NEEDS ANSWER: supported systems and price; release date if the app isn't out yet]
+**Small line under the button:** A zip file for Windows, macOS and Linux
+
+#### Before you start (`#before-you-start`)
+
+**Heading:** Before you start
+
+**Intro:** There's no installer yet, so the first setup takes a little patience. You need three things:
+
+**Item 1:** **Node.js 22 or newer**, which the app runs on. On Windows, the start file offers to install it for you.
+
+**Item 2:** **Git**, which keeps your project's history.
+
+**Item 3:** **The Claude CLI or the ChatGPT CLI (called Codex)**, signed in to your account. One is enough.
+
+**CLI explanation:** What's a CLI? A program you use by typing commands in a text window. Once it's set up, you talk to your crew in Director AI instead.
+
+*Build note: link "Node.js" to https://nodejs.org/en/download and "Git" to https://git-scm.com/downloads.*
+
+**Steps heading:** Then start the app
+
+**Step 1:** On the GitHub page, choose **Code**, then **Download ZIP**.
+
+**Step 2:** Unzip the folder anywhere you like.
+
+**Step 3:** On Windows, double-click **Start Director.bat**. On macOS or Linux, run **./start.sh** in a terminal.
+
+**Step 4:** If the app shows **Sign in**, click it and follow the steps.
+
+**Note under the steps:** The download still uses the app's earlier name, Director. It's the same app.
+
+*Build note: remove the note and update step 3 when the download is renamed.*
 
 ### Footer
 
@@ -263,10 +255,6 @@
 
 **Links:** How it works · What you can make · Questions · Download
 
-**Legal links:** [NEEDS ANSWER: privacy policy, terms and contact links]
-
-**Copyright line:** [NEEDS ANSWER: year and legal owner or company name]
-
 **Trademark line:** Product names mentioned on this page belong to their owners. Mentioning them does not mean they endorse Director AI.
 
 ---
@@ -275,18 +263,25 @@
 
 Everything below is for the owner and the team. Do not publish it.
 
-## Open questions for the owner
+## Facts still missing
+
+These are left off the page. Each needs an answer from the owner before it can go on.
+
+| # | Question | Where it would go |
+|---|---|---|
+| 1 | What does the app cost, if anything? The page says nothing about price, and visitors will wonder. | Section 2 small line; a new question in section 8, "What does it cost?"; section 9 small line under the button |
+| 2 | What license is the app under? The GitHub page doesn't show one. | Section 9 footer, as a link |
+| 3 | Who is the legal owner, and what year goes in the copyright line? | Section 9 footer, as a copyright line |
+| 4 | Is there a privacy policy? | Section 9 footer, as a link; end of the "Where are my files" answer in section 8 |
+| 5 | How can people get in touch? | Section 9 footer, as a link |
+| 6 | When is the first proper release, and will it have an installer? | Section 9: would replace most of "Before you start" and the steps |
+
+User numbers and testimonials are also unknown. The page doesn't need them.
+
+## Please confirm
 
 | # | Question | Where it affects the page |
 |---|---|---|
-| 1 | What is the download link? | Section 9 button link; section 2 main button |
-| 2 | Is the app out now? If not, what is the release date? | Section 9 small line; every "Download" button, which would need different words before release |
-| 3 | Which systems and versions does it run on? | Section 2 small line; section 8 "Which computers does it run on?"; section 9 small line |
-| 4 | What does it cost, and does AI use cost extra? | Section 2 small line; section 8 "What does it cost?"; section 9 small line |
-| 5 | Which AI accounts or paid plans are needed? Is Claude or ChatGPT alone enough? Are pictures only available with ChatGPT connected? | Section 8 "Do I need a Claude or ChatGPT account?"; possibly section 7 intro |
-| 6 | Where are projects stored, what goes to AI services, what does the app collect? | Section 8 "What happens to my files and ideas?" |
-| 7 | What are the privacy policy, terms and contact links? | Section 9 legal links; section 8 privacy answer |
-| 8 | Who is the legal owner or company, and is the trademark line acceptable? | Section 9 copyright and trademark lines |
-| 9 | Which hero: A (recommended), B or C? | Section 2; the social sharing title repeats A's headline and should change with it |
-
-User numbers and testimonials are also unknown. The page leaves them out, so nothing is waiting on them.
+| 7 | Is the GitHub address the final download link? It is marked provisional. | Section 9 button link and step 1 |
+| 8 | When will the GitHub page and the start file get the new name? | Section 9 step 3, the note under the steps and the button link |
+| 9 | Is the trademark line acceptable? | Section 9 footer |
