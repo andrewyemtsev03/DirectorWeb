@@ -16,3 +16,26 @@
   const top = () => bar.classList.toggle('stuck', scrollY > 24);
   addEventListener('scroll', top, { passive: true }); top();
 })();
+
+const viewer = document.querySelector('dialog');
+const enlarged = viewer.querySelector('img');
+const pan = viewer.querySelector('.pan');
+document.querySelectorAll('figure').forEach(figure => {
+  const img = figure.querySelector('img');
+  const button = document.createElement('button');
+  button.className = 'zoom';
+  button.innerHTML = '<span>Enlarge +</span>';
+  button.setAttribute('aria-haspopup','dialog');
+  button.setAttribute('aria-label','Enlarge ' + img.alt.split('.')[0]);
+  button.addEventListener('click', () => {
+    enlarged.src = img.src;
+    enlarged.alt = img.alt;
+    enlarged.width = Number(img.getAttribute('width')) / (figure.matches('.phone') ? 3 : 2);
+    viewer.showModal();
+    pan.scrollTo(0,0);
+  });
+  figure.append(button);
+});
+viewer.addEventListener('click', event => {
+  if (event.target === viewer) viewer.close();
+});
