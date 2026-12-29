@@ -1,0 +1,75 @@
+﻿@font-face { font-family:Saira; src:url(fonts/saira-latin-wdth-normal.woff2); font-weight:100 900; font-stretch:50% 125%; font-display:swap }
+@font-face { font-family:Geist; src:url(fonts/geist-latin-wght-normal.woff2); font-weight:100 900; font-display:swap }
+@font-face { font-family:JetBrains; src:url(fonts/jetbrains-mono-latin-wght-normal.woff2); font-weight:100 900; font-display:swap }
+
+* { box-sizing:border-box }
+body {
+  margin:auto;
+  width:min(1100px, 90%);
+  background:radial-gradient(ellipse 60% 440px at 72% 180px,#36126488,transparent),
+    linear-gradient(162deg,#11091e,transparent 600px),#07050c;
+  color:#d6cce6;
+  font:400 1.125rem/1.6 Geist,sans-serif;
+}
+header,footer,.intro,.message .label,.brand { display:flex; justify-content:space-between; align-items:center; gap:12px }
+header,footer { padding:18px 0; font:600 1rem Saira,sans-serif }
+footer { border-top:1px solid #38254e; padding-block:36px }
+a { color:#d9b6ff; text-underline-offset:.2em }
+a:hover { color:white }
+:focus-visible { outline:3px solid #83e5ff; outline-offset:5px }
+.brand,.setup { text-decoration:none; color:white }
+.brand { font-size:1.25rem; font-weight:700; font-stretch:125% }
+.setup,button { border-radius:10px; border:1px solid #bb87ff88; background:#38176677; padding:10px 17px }
+.setup:hover,button:hover { background:#6133a1 }
+.intro { padding:clamp(48px,6vw,90px) 0; gap:6% }
+.label,h2 span { font:600 .8rem/1.5 JetBrains,monospace; text-transform:uppercase; letter-spacing:.09em; color:#d5a8ff }
+.label span { color:#9370ce }
+h1,h2,strong { color:#fbf8ff }
+h1,h2 { font-family:Saira,sans-serif; line-height:1.1; text-wrap:balance; margin:0 }
+h1 { font-size:clamp(3.25rem,6.3vw,5.6rem); font-weight:800; letter-spacing:-.03em; line-height:.99; margin:18px 0 24px; text-shadow:0 0 55px #923aff70 }
+p { margin:1em 0 0; max-width:66ch }
+.label { margin:0 }
+
+/* The three style samples within the staged studio window. */
+.gallery { flex:0 0 47%; display:flex; align-items:center; gap:2%; filter:drop-shadow(0 18px 35px #7426cd55) }
+.gallery div { width:32%; aspect-ratio:1; overflow:hidden; border-radius:8%; outline:1px solid #ffffff44; position:relative }
+.gallery div:first-child { transform:translateY(8%) rotate(-7deg) }
+.gallery div:last-child { transform:translateY(8%) rotate(7deg) }
+.gallery div:nth-child(2) { transform:translateY(-7%) scale(1.16); z-index:1; box-shadow:0 8px 24px #060010 }
+.gallery img { position:absolute; width:808%; top:-188%; left:-30% }
+.gallery div:nth-child(2) img { left:-139% }
+.gallery div:last-child img { left:-247% }
+
+section { padding:52px 0 52px 72px; border-top:1px solid #b77aff38 }
+h2 { position:relative; font-size:clamp(1.65rem,3vw,2.3rem) }
+h2 span { position:absolute; left:-72px; top:0; width:44px; line-height:42px; text-align:center; border-radius:50%; border:1px solid #ab69ff88; background:#261044; box-shadow:0 0 24px #812bff30 }
+.pair { display:grid; grid-template-columns:1fr 1fr; align-items:center; gap:6% }
+.shot { display:block; text-align:center; font-size:.9rem }
+.shot img { display:block; width:100%; height:auto; border-radius:14px; border:1px solid #975de488; box-shadow:0 10px 48px #6924b533; margin-bottom:12px }
+.message { padding:24px; max-width:70ch; margin-top:24px; border-radius:16px; border:1px solid #b17fff88; background:linear-gradient(120deg,#261441,#100c1c); color:white }
+.message p { user-select:all }
+button { font:600 1rem Saira,sans-serif; color:white; background:#6829c4; cursor:pointer }
+small:not(:empty) { display:block; margin-top:12px; color:#b4efff }
+blockquote { margin:24px 0 0; border-left:2px solid #b36aff; padding-left:18px; color:white; font-weight:500 }
+details { margin-top:20px; max-width:62ch }
+summary { cursor:pointer; color:#d9b6ff; font-weight:550; padding:.5em 0 }
+summary:hover { color:white }
+kbd { font-family:JetBrains,monospace }
+@media (max-width:850px) {
+  body { max-width:640px; font-size:1.0625rem }
+  .intro { flex-direction:column; text-align:center; gap:40px }
+  .gallery { width:min(94%,420px); flex:none; margin-bottom:16px }
+  .pair { grid-template-columns:1fr; gap:28px }
+  section { padding:36px 0 }
+  h2 { padding-left:52px; min-height:36px; display:flex; align-items:center }
+  h2 span { left:0; width:36px; line-height:34px }
+}
+@media (max-width:520px) {
+  header,footer { font-size:.9rem }
+  .brand { font-size:1rem; gap:6px }
+  .brand img { width:28px; height:28px }
+  .setup,button { padding:10px; font-size:.875rem }
+  .intro { padding-top:30px }
+  .message { padding:16px }
+  .message .label { flex-wrap:wrap; font-size:.72rem }
+}

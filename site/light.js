@@ -1,10 +1,10 @@
 /* The light on the page.
    1. Silk: the app's own slow backdrop (design/app/backdrop.js), dimmed so text stays easy to read.
-   2. Beams: one light becomes many. Every .scene has a canvas and four markers that say where the light goes:
+   2. Beams: one light becomes many. The crew scene has a canvas and four markers that say where the light goes:
       data-a  the outer end of the single beam      data-b  where one light meets many
       data-f0 / data-f1  the two outer edges of the coloured fan
    Everything stops when it is off screen or the tab is hidden, and draws one still picture for reduced motion.
-   Without WebGL nothing here runs, and the CSS light in style.css stays. */
+   The panoramic curtains below use Canvas 2D independently of WebGL. */
 (() => {
   const still = matchMedia('(prefers-reduced-motion: reduce)');
   const CREW = ['a65bff', '5f83ff', 'e25cff', '3fc4ff', '8d6bff', 'ff5cb8', '4f9dff', 'c79aff'].flatMap((h) => [0, 2, 4].map((i) => (parseInt(h.slice(i, i + 2), 16) / 255) ** 1.35));
@@ -114,7 +114,7 @@ void main() {
     let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
     const MOTES = 260, dust = buffer(gl, Array.from({ length: MOTES * 4 }, rnd));
     gl.enableVertexAttribArray(0); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
-    let g, t = 20, lit = still.matches ? 1 : 0, seen = false, gone = false;
+    let g, t = 20, lit = 1, seen = false, gone = false;
     const set = scene.dataset, at = (name) => { const b = scene.querySelector(`[data-${name}]`).getBoundingClientRect(), c = cv.getBoundingClientRect(); return [b.left + b.width / 2 - c.left, b.top + b.height / 2 - c.top]; };
 
     const paint = () => {
@@ -146,7 +146,7 @@ void main() {
   };
 
   /* ---------- one clock for everything, 30 pictures a second at most */
-  const lights = [silk(), ...[...document.querySelectorAll('.scene')].map(beam)].filter(Boolean);
+  const lights = [silk(), ...[...document.querySelectorAll('.scene[data-flow]')].map(beam)].filter(Boolean);
   if (!lights.length) return;
   let id = 0, last = 0;
   const loop = (now) => {
@@ -160,3 +160,61 @@ void main() {
   };
   document.addEventListener('visibilitychange', run); still.addEventListener('change', run); run();
 })();
+
+/* Thin additive strands follow a few shared folds. Paint only on resize,
+   then move the whole field slowly around its fixed central origin in CSS. */
+function paintCurtain(canvas) {
+  const w = canvas.clientWidth, h = canvas.clientHeight;
+  const scale = Math.min(2, devicePixelRatio, Math.sqrt(4e6 / (w*h)));
+  canvas.width = Math.round(w*scale);
+  canvas.height = Math.round(h*scale);
+  const ctx = canvas.getContext('2d', { willReadFrequently:true });
+  if (!ctx) return;
+  ctx.translate(canvas.width/2,canvas.height/2);
+  ctx.scale(canvas.width/1600,canvas.height/1000);
+  ctx.globalCompositeOperation = 'lighter';
+  let seed = 731;
+  const rand = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+  const mobile = w < 700;
+  for (const side of [-1,1]) {
+    ctx.save();
+    ctx.scale(side,1);
+    const colors = side < 0
+      ? ['#763cff','#bb54ff','#ff46ae','#894aff','#507cff','#ad65ff']
+      : ['#754aff','#8155ff','#41baff','#5355ff','#c949ff','#9472ff'];
+    // Endpoint, bend at the second control point, spread and tint.
+    const folds = [[-470,10,270,0],[-316,-15,138,1],[-186,55,95,2],
+      [-62,-92,122,3],[60,-119,115,4],[268,-12,250,0],[440,103,245,5]];
+    for (const [end,bend,width,index] of folds) {
+      const color = colors[index];
+      const glow = ctx.createLinearGradient(0,0,820,0);
+      glow.addColorStop(0,'#f4dcff');
+      glow.addColorStop(.22,'#8a42ff');
+      glow.addColorStop(.8,color);
+      glow.addColorStop(1,color+'80');
+      ctx.strokeStyle = glow;
+      for (let i=0; i<230; i++) {
+        const f = rand()**2;
+        const y = end + width*f + (side*12);
+        const bow = bend + 50*f + 22*Math.sin(f*4+side) + rand()*5;
+        ctx.beginPath();
+        ctx.moveTo(0,0);
+        ctx.bezierCurveTo(310,y*.042,545,mobile ? bow*.5+48 : bow,830,y);
+        ctx.lineWidth = i<38 ? 12+rand()*34 : .4+rand()*.85;
+        ctx.globalAlpha = (i<38 ? .013 : .092*rand()**3+.008)*(1-f*.85);
+        ctx.stroke();
+        if (i===39 || i===40) { ctx.globalAlpha=.45; ctx.stroke(); }
+      }
+    }
+    for(let i=0;i<3200;i++){
+      const x = rand()*804, y = (rand()-.5)*(80+x)*rand();
+      const r = .32 + rand()**6*1.45;
+      ctx.fillStyle = i%4 ? '#af78ff' : '#ffeaff';
+      ctx.globalAlpha = rand()**3*.78;
+      ctx.fillRect(x,y,r*(mobile?3:1.4),r);
+    }
+    ctx.restore();
+  }
+}
+const curtains = new ResizeObserver(entries => entries.forEach(e => paintCurtain(e.target)));
+document.querySelectorAll('.curtain').forEach(canvas => curtains.observe(canvas));
