@@ -16,3 +16,5 @@ The owner requested a dedicated designer for each of three pictured sections. Pr
 The owner expanded dedicated design ownership to every homepage section, including navigation and footer. Lina's approved opening and June's tutorial stay intact. Each section should have a clear purpose and share the same type, spacing, visual language and motion restraint. Alternate bold moments with quiet, readable sections. Preserve verified Windows ZIP, setup, privacy and tutorial links.
 ## Hosting
 Owner now authorizes immediate publication of the current site through DirectorWeb and Vercel, followed by updating the same site with reviewed changes. Verify destination and access before publishing. Only the public site should be served, never design, review or workspace files. No paid actions. Director coordinates deployment.
+## Live update
+Production is https://directorweb.vercel.app on Vercel, team andrew-stada, project directorweb, no GitHub sync. The owner wants the main hero button to immediately download the official Windows ZIP on click. Keep a visible secondary link to Mac/Linux and setup instructions. Preserve navigation to the setup section.
