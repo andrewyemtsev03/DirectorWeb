@@ -5,6 +5,7 @@ using System.Text;
 using System.Drawing;
 using System.Reflection;
 using System.Windows.Forms;
+using System.Threading;
 
 class Checks : Setup {
     bool registered, fail;
@@ -83,20 +84,66 @@ class Checks : Setup {
             Assert(!neither.Ready,"missing provider");
             File.WriteAllText(Path.Combine(tmp,"claude.exe"),"fixture");
             Assert(Tools.Detect(new[]{tmp},p=>22).Ready,"Claude alone");
-            using(var w=new Window(a)) {
+            int calls=0,code=0;
+            Tools state=neither;
+            string command="";
+            var fake=new Packages{Winget=Path.Combine(tmp,"winget.exe"),RuntimeDir=tmp,Scan=()=>state,
+                Execute=info=>{
+                    calls++;
+                    command=info.Arguments;
+                    if(code==0) state=ready;
+                    return code;
+                }};
+            var token=CancellationToken.None;
+            try {fake.Install(Packages.Codex,"ChatGPT",false,token);throw new Exception("consent");}
+            catch(InvalidOperationException) {}
+            try {fake.Install(Packages.Codex,"ChatGPT",true,new CancellationToken(true));throw new Exception("cancel");}
+            catch(OperationCanceledException) {}
+            fake.Install(Packages.Claude,"ChatGPT",true,token);
+            Assert(calls==0,"no command without consent, after cancellation or for unchosen provider");
+            code=1602;
+            Rejected(()=>fake.Install(Packages.Codex,"ChatGPT",true,token),"mock installer cancelled");
+            code=1;
+            Rejected(()=>fake.Install(Packages.Codex,"ChatGPT",true,token),"mock package failure");
+            code=0;
+            Assert(fake.Install(Packages.Codex,"ChatGPT",true,token)==ready && command=="install --id OpenAI.Codex --exact --source winget --scope user","retry and rescan Codex");
+            fake.Install(Packages.Codex,"ChatGPT",true,token);
+            Assert(calls==3,"skip already detected package");
+            state=neither;
+            fake.Install(Packages.Claude,"Claude",true,token);
+            Assert(command=="install --id Anthropic.ClaudeCode --exact --source winget --scope user","Claude only");
+            var noGit=new Tools{Node=ready.Node};
+            state=noGit;
+            fake.Install(Packages.Git,null,true,token);
+            Assert(command=="install --id Git.Git --exact --source winget --scope user --interactive","Git interactive user scope");
+            string part=Path.Combine(tmp,"sample.part"), target=Path.Combine(tmp,"verified.bin");
+            File.WriteAllText(part,"abc");
+            Rejected(()=>Packages.Publish(part,target,Packages.Hash,token),"reject wrong Node hash");
+            const string digest="ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad";
+            try {Packages.Publish(part,target,digest,new CancellationToken(true));} catch(OperationCanceledException) {}
+            Assert(!File.Exists(target),"cancel before publishing runtime");
+            Packages.Publish(part,target,digest,token);
+            Assert(File.Exists(target),"publish matching fixture only");
+            using(var w=new Window(a,fake)) {
                 w.Welcome();Capture(w,"install");
+                w.ShowTools(noGit,false);Capture(w,"fallback");
+                File.WriteAllText(fake.Winget,"fixture");
+                w.ShowTools(noGit,false);Capture(w,"git");
+                w.Offer(noGit,Packages.Git,"Installation stopped. Check your connection or retry. WinGet returned 0x00000001");Capture(w,"retry");
+                using(var cancel=new CancellationTokenSource()){w.ProgressPage(Packages.Git,cancel);Capture(w,"progress");}
                 w.ShowTools(missing,false);Capture(w,"tools");
                 w.ShowTools(old,false);Capture(w,"update");
                 w.ShowTools(neither,false);Capture(w,"choice");
                 w.SelectProvider(neither,"ChatGPT");Capture(w,"provider");
                 w.SelectProvider(ready,"Claude");
-                Assert(w.AcceptButton.ToString().Contains("Check again"),"other provider cannot satisfy selected guide");
+                Assert(w.AcceptButton==null && w.Controls.OfType<Button>().Any(b=>b.Text=="Install Claude Code"),"other provider cannot satisfy selected guide");
                 w.ShowTools(Tools.Detect(new[]{tmp},p=>22),false);
                 Assert(w.AcceptButton.ToString().Contains("Open Director AI"),"selected Claude detected on recheck");
                 w.SelectProvider(ready,"ChatGPT");
                 w.ShowTools(ready,false);Capture(w,"open");
                 w.UninstallPage();Capture(w,"remove");
             }
+            Assert(calls==5,"rendering and choosing providers ran no commands");
             a.fail=true;
             Rejected(()=>a.Install(true),"registration failure");
             Assert(!a.registered && !Directory.Exists(a.Root) && !File.Exists(a.Menu) && !File.Exists(a.Desktop),"rollback");
