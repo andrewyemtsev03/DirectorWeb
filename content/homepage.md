@@ -35,6 +35,7 @@
 | The crew | `#crew` |
 | Tools | `#tools` |
 | Questions | `#questions` |
+| Tutorial | `tutorial.html` |
 | Download (button) | `#download` |
 
 **Skip link:** Skip to main content
@@ -195,7 +196,7 @@
 
 **Question:** Where are my files, and who sees my work?
 
-**Answer:** Your chats, pictures and tool keys are plain files on your own computer. The work itself is sent to the AI services you use. If you choose to use GitHub or agents that run in the cloud, work is sent there too.
+**Answer:** Your chats, pictures and tool keys are plain files on your computer. The AI services you use receive your work. If your project is already connected to GitHub, Director AI sends every change to GitHub unless you turn this off in Settings. If you enable cloud agents, they also receive your work.
 
 **Question:** What if the AI gets something wrong?
 
@@ -211,17 +212,19 @@
 
 **Text:** Download Director AI, describe your idea and meet your crew.
 
-**Button:** Download from GitHub
+**Button:** Download for Windows (ZIP)
 
-**Button link:** https://github.com/andrewyemtsev03/Director
+**Button link:** https://github.com/andrewyemtsev03/Director/releases/latest/download/Director-AI-Windows.zip
 
-**Small line under the button:** A zip file for Windows, macOS and Linux
+*Build note: use `#download-link` for this button. All other download links go to `#download`.*
+
+**Small line under the button:** On macOS or Linux? [Get the source on GitHub](https://github.com/andrewyemtsev03/Director#install-and-start). Open a terminal in the Director source folder and run `sh start.sh`.
 
 #### Before you start (`#before-you-start`)
 
 **Heading:** Before you start
 
-**Intro:** There's no installer yet, so the first setup takes a little patience. You need three things:
+**Intro:** You need three things to run Director AI.
 
 **Item 1:** **Node.js 22 or newer**, which the app runs on. On Windows, the start file offers to install it for you.
 
@@ -235,17 +238,13 @@
 
 **Steps heading:** Then start the app
 
-**Step 1:** On the GitHub page, choose **Code**, then **Download ZIP**.
+**Step 1:** On **Windows**, right-click the ZIP and choose **Extract All**. Windows may warn you about the downloaded start file. Before running it, check that the ZIP came from the official Director AI release on GitHub.
 
-**Step 2:** Unzip the folder anywhere you like.
+**Step 2:** In the extracted folder, double-click `Start Director.bat`.
 
-**Step 3:** On Windows, double-click **Start Director.bat**. On macOS or Linux, run **./start.sh** in a terminal.
+**Step 3:** If the app shows **Sign in**, click it and follow the steps.
 
-**Step 4:** If the app shows **Sign in**, click it and follow the steps.
-
-**Note under the steps:** The download still uses the app's earlier name, Director. It's the same app.
-
-*Build note: remove the note and update step 3 when the download is renamed.*
+**Guide:** Ready to try it? Follow the guide to [Your first project](tutorial.html).
 
 ### Footer
 
@@ -282,6 +281,4 @@ User numbers and testimonials are also unknown. The page doesn't need them.
 
 | # | Question | Where it affects the page |
 |---|---|---|
-| 7 | Is the GitHub address the final download link? It is marked provisional. | Section 9 button link and step 1 |
-| 8 | When will the GitHub page and the start file get the new name? | Section 9 step 3, the note under the steps and the button link |
 | 9 | Is the trademark line acceptable? | Section 9 footer |
