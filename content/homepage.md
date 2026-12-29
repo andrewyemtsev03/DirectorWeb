@@ -46,17 +46,11 @@
 
 ### Hero
 
-**Headline:** You bring the idea. An AI crew makes it with you.
+**Headline:** Direct your AI crew.
 
-**Supporting sentence:** Director AI is a desktop app: describe a website, game, story or other project, and an AI lead plans the work and brings in a crew of AI agents to do it.
+**Main button:** [Download for Windows](https://github.com/andrewyemtsev03/Director/releases/latest/download/Director-AI-Windows.zip)
 
-**Main button:** Download Director AI
-
-**Second link:** See how it works
-
-**Small line under the buttons:** For Windows, macOS and Linux
-
-*Build note: the main button goes to `#download`, where visitors see what they need before they leave for GitHub. The second link goes to `#how-it-works`.*
+**Link under the button:** [macOS / Linux and setup](#download)
 
 ---
 
@@ -216,7 +210,7 @@
 
 **Button link:** https://github.com/andrewyemtsev03/Director/releases/latest/download/Director-AI-Windows.zip
 
-*Build note: use `#download-link` for this button. All other download links go to `#download`.*
+*Build note: use `#download-link` for this button. Keep its URL identical to the hero button. Header and footer Download links go to `#download`.*
 
 **Small line under the button:** On macOS or Linux? [Get the source on GitHub](https://github.com/andrewyemtsev03/Director#install-and-start). Open a terminal in the Director source folder and run `sh start.sh`.
 
