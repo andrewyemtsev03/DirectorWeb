@@ -38,6 +38,9 @@ void main() {
   c += vec3(.640, .110, .400) * pow(smoothstep(.50, .80, q.x), 2.) * .40;
   float edge = length((uv - .5) * vec2(1.25, 1.05));
   c *= mix(.30, .56, smoothstep(.08, .74, edge));
+  // High silk in the wings, leaving the title area dark.
+  float wing = smoothstep(.18, .54, abs(uv.x-.5)) * smoothstep(.48, 1., uv.y);
+  c += wing * (vec3(.10,.05,.26) + vec3(.14,.05,.28)*fold + vec3(.05,.10,.24)*silk);
   gl_FragColor = vec4(c + (hash(gl_FragCoord.xy) - .5) / 200., 1.);
 }`;
   const silk = () => {
@@ -161,60 +164,130 @@ void main() {
   document.addEventListener('visibilitychange', run); still.addEventListener('change', run); run();
 })();
 
-/* Thin additive strands follow a few shared folds. Paint only on resize,
-   then move the whole field slowly around its fixed central origin in CSS. */
-function paintCurtain(canvas) {
+/* Sample the folds into a floating-point scanline. Quantize only the final
+   composite: dithering hundreds of faint additive gradients made a grid. */
+function paintCurtain(canvas, source) {
   const w = canvas.clientWidth, h = canvas.clientHeight;
-  const scale = Math.min(2, devicePixelRatio, Math.sqrt(4e6 / (w*h)));
-  canvas.width = Math.round(w*scale);
-  canvas.height = Math.round(h*scale);
-  const ctx = canvas.getContext('2d', { willReadFrequently:true });
+  if (!w || !h) return;
+  const scale = Math.min(1.6, devicePixelRatio, Math.sqrt(2.4e6 / (w*h)));
+  const W = canvas.width = Math.round(w*scale);
+  const H = canvas.height = Math.round(h*scale);
+  const ctx = canvas.getContext('2d');
   if (!ctx) return;
-  ctx.translate(canvas.width/2,canvas.height/2);
-  ctx.scale(canvas.width/1600,canvas.height/1000);
-  ctx.globalCompositeOperation = 'lighter';
+  // CSS flips the same field in the finale. Rasterize only once per resize.
+  if (source && source.width === W && source.height === H) {
+    ctx.drawImage(source,0,0);
+    return;
+  }
+  const frame = ctx.createImageData(W,H), data = frame.data;
+  const line = new Float32Array(H*3);
   let seed = 731;
   const rand = () => (seed = seed * 16807 % 2147483647) / 2147483647;
   const mobile = w < 700;
+
+  // Light across the fabric: broad falloff, narrow crest and fine filaments.
+  const profile = new Float32Array(2048);
+  for (let i=0; i<profile.length; i++) {
+    const d = (i-600)/600, a = Math.abs(d);
+    const weave = .87 + .07*Math.sin(67*d) + .04*Math.sin(153*d) + .02*Math.sin(381*d);
+    profile[i] = weave*(.56*Math.exp(-a*(d<0?10:2.8)) + .18*Math.exp(-a*2.8))
+      + .62*Math.exp(-a*65) + .33*Math.exp(-Math.abs(d-.16)*84)
+      + .09*Math.exp(-Math.abs(d-.39)*66);
+  }
+
+  const foldsFor = side => {
+    const left = side<0;
+    // Outside height, inner bend, width and RGB radiance in stage coordinates.
+    return [
+      [-625, -148, 280, 28, 13, 78],
+      [left?-429:-490, -46, 175, 42, 22, 115],
+      [left?-325:-260, 12, 126, left?113:64, 41, 171, '#dfb6ff'],
+      [left?-165:-126, 54, 97, ...(left?[183,35,103]:[34,128,183]), left?'#ff87c6':'#73eaff'],
+      [left?-20:16, -123, 109, 62, 39, 163, '#8d80ff'],
+      [left?164:106, -87, 130, ...(left?[34,69,137]:[130,31,148])],
+      [318, 18, 219, 62, 22, 138],
+      [489, 121, 252, 52, 25, 108]
+    ];
+  };
+  const heightAt = (x, side, end, bow) =>
+    end*x*x*x + (mobile?bow*.56+38:bow)*3*x*x*(1-x)
+    + (end*.07+side*25)*Math.sin(6*x+side)*x*(1-x);
+  for (const side of [-1,1]) {
+    const left = side < 0;
+    const folds = foldsFor(side);
+    const half = Math.floor(W/2);
+    for (let px=left?0:half; px<(left?half:W); px++) {
+      line.fill(0);
+      const x = Math.abs((px+.5)*2/W-1);
+      const strength = Math.min(1,x*x*20) * (1.85-.68*x**6);
+      for (const [end,bow,width,r,g,b] of folds) {
+        const y = heightAt(x,side,end,bow);
+        const center = (.5+y/1000)*H;
+        const spread = (6+width*(.8*x*x+.24*x))*H/1000;
+        const first = Math.max(0,Math.ceil(center-spread));
+        const last = Math.min(H,Math.floor(center+spread*2.41));
+        const gain = strength*(.9+.32*Math.sin(x*7+end*.03)+.17*x);
+        for (let j=first; j<last; j++) {
+          const amount = profile[Math.floor(600+600*(j-center)/spread)]*gain;
+          line[j*3] += amount*r;
+          line[j*3+1] += amount*g;
+          line[j*3+2] += amount*b;
+        }
+      }
+      for(let j=0, i=4*px; j<H; j++,i+=4*W) {
+        const r=line[3*j], g=line[3*j+1], b=line[3*j+2];
+        const peak=Math.max(r,g,b);
+        if (peak<.1) continue;
+        // Soft rolloff at crossings retains colour in the highlights.
+        const a=peak/(1+peak/340);
+        const k=255/peak;
+        const white=Math.min(.8,peak/1100);
+        data[i]=r*k*(1-white)+255*white;
+        data[i+1]=g*k*(1-white)+255*white;
+        data[i+2]=b*k*(1-white)+255*white;
+        data[i+3]=a+rand()-.5;
+      }
+    }
+  }
+  ctx.putImageData(frame,0,0);
+  ctx.translate(W/2,H/2);
+  ctx.scale(W/1600,H/1000);
+  ctx.globalCompositeOperation='lighter';
+  // A few long, hairline reflections tracing the crests.
   for (const side of [-1,1]) {
     ctx.save();
     ctx.scale(side,1);
-    const colors = side < 0
-      ? ['#763cff','#bb54ff','#ff46ae','#894aff','#507cff','#ad65ff']
-      : ['#754aff','#8155ff','#41baff','#5355ff','#c949ff','#9472ff'];
-    // Endpoint, bend at the second control point, spread and tint.
-    const folds = [[-470,10,270,0],[-316,-15,138,1],[-186,55,95,2],
-      [-62,-92,122,3],[60,-119,115,4],[268,-12,250,0],[440,103,245,5]];
-    for (const [end,bend,width,index] of folds) {
-      const color = colors[index];
-      const glow = ctx.createLinearGradient(0,0,820,0);
-      glow.addColorStop(0,'#f4dcff');
-      glow.addColorStop(.22,'#8a42ff');
-      glow.addColorStop(.8,color);
-      glow.addColorStop(1,color+'80');
-      ctx.strokeStyle = glow;
-      for (let i=0; i<230; i++) {
-        const f = rand()**2;
-        const y = end + width*f + (side*12);
-        const bow = bend + 50*f + 22*Math.sin(f*4+side) + rand()*5;
+    for (const [end,bow,,,,,color] of foldsFor(side)) {
+      if (!color) continue;
+      const gradient = ctx.createLinearGradient(0,0,800,0);
+      gradient.addColorStop(0,'#ffffff00');
+      gradient.addColorStop(.3,'#ffcfff80');
+      gradient.addColorStop(.68,color+'88');
+      gradient.addColorStop(1,color+'00');
+      ctx.strokeStyle=gradient;
+      for (let i=0; i<5; i++){
         ctx.beginPath();
-        ctx.moveTo(0,0);
-        ctx.bezierCurveTo(310,y*.042,545,mobile ? bow*.5+48 : bow,830,y);
-        ctx.lineWidth = i<38 ? 12+rand()*34 : .4+rand()*.85;
-        ctx.globalAlpha = (i<38 ? .013 : .092*rand()**3+.008)*(1-f*.85);
+        for(let x=0; x<=1.001; x+=.01){
+          ctx.lineTo(x*800,heightAt(x,side,end,bow)+i*i*1.55*x);
+        }
+        ctx.lineWidth=mobile?2:1;
+        ctx.globalAlpha=.94/(1+i);
         ctx.stroke();
-        if (i===39 || i===40) { ctx.globalAlpha=.45; ctx.stroke(); }
       }
-    }
-    for(let i=0;i<3200;i++){
-      const x = rand()*804, y = (rand()-.5)*(80+x)*rand();
-      const r = .32 + rand()**6*1.45;
-      ctx.fillStyle = i%4 ? '#af78ff' : '#ffeaff';
-      ctx.globalAlpha = rand()**3*.78;
-      ctx.fillRect(x,y,r*(mobile?3:1.4),r);
     }
     ctx.restore();
   }
+  for(let i=0;i<4700;i++){
+    const x = rand()*1600-800, y = (rand()-.5)*(100+Math.abs(x))*rand();
+    const r = .32 + rand()**6*1.45;
+    ctx.fillStyle = i%4 ? '#af78ff' : '#ffeaff';
+    ctx.globalAlpha = rand()**3*.74*Math.min(1,Math.abs(x)/195);
+    ctx.fillRect(x,y,r*(mobile?3:1.4),r);
+  }
 }
-const curtains = new ResizeObserver(entries => entries.forEach(e => paintCurtain(e.target)));
+const curtains = new ResizeObserver(entries => {
+  const source = entries[0].target;
+  paintCurtain(source);
+  for (const entry of entries.slice(1)) paintCurtain(entry.target,source);
+});
 document.querySelectorAll('.curtain').forEach(canvas => curtains.observe(canvas));
