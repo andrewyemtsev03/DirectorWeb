@@ -198,6 +198,7 @@ internal sealed class PrivateRuntime {
                     }
                 }
             } catch(WebException) {token.ThrowIfCancellationRequested();throw;}
+              catch(IOException) {token.ThrowIfCancellationRequested();throw;}
             file.Position=0;
             return Publish(file,token,progress);
         }

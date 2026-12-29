@@ -12,27 +12,75 @@ class Tools {
     public string Node,Git,Claude,Codex,Search;
     public bool OldNode;
     public bool Ready {get {return Node!=null && Git!=null && (Claude!=null || Codex!=null);}}
-    public static Tools Detect(IEnumerable<string> paths,Func<string,int> major) {
-        var list=paths.Where(p=>p.Length>3 && p[1]==':' && p[2]=='\\').Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
-        Func<string,string> find=name=>list.SelectMany(p=>new[]{".exe",".cmd",".bat"}.Select(x=>Path.Combine(p,name+x))).FirstOrDefault(File.Exists);
-        var nodes=list.Select(p=>Path.Combine(p,"node.exe")).Where(File.Exists).ToArray();
-        return new Tools {
-            Search=String.Join(";",list),
-            Node=nodes.FirstOrDefault(p=>major(p)>=22), OldNode=nodes.Length>0 && nodes.All(p=>major(p)<22),
-            Git=find("git"), Claude=find("claude"),Codex=find("codex")
-        };
+    static bool Present(string path) {
+        try {
+            if(!File.Exists(path)) return false;
+            using(var f=File.Open(path,FileMode.Open,FileAccess.Read,FileShare.ReadWrite|FileShare.Delete)) return f.Length>0;
+        }
+        catch(IOException) {return false;} catch(UnauthorizedAccessException) {return false;}
     }
-    public static Tools Scan() {
+    // Match the packaged platform.js resolveShim without executing provider commands.
+    static bool Provider(string path) {
+        if(!Present(path)) return false;
+        if(path.EndsWith(".exe")) return true;
+        try {
+            if(new FileInfo(path).Length>65536) return false;
+            foreach(System.Text.RegularExpressions.Match m in System.Text.RegularExpressions.Regex.Matches(
+                File.ReadAllText(path),@"%(?:~dp0|dp0%)\\?([^""%\r\n]+?\.(?:exe|js|cjs|mjs))",System.Text.RegularExpressions.RegexOptions.IgnoreCase)) {
+                string rel=m.Groups[1].Value;
+                if(!rel.Equals("node.exe",StringComparison.OrdinalIgnoreCase) && Present(Path.Combine(Path.GetDirectoryName(path),rel))) return true;
+            }
+        } catch(IOException) {} catch(UnauthorizedAccessException) {} catch(ArgumentException) {}
+        return false;
+    }
+    static bool Complete(string bin) {
+        foreach(string name in new[]{"npm","npx"}) {
+            string shim=Path.Combine(bin,name+".cmd"),script=name+"-cli.js";
+            if(!Present(shim) || new FileInfo(shim).Length>65536 ||
+               File.ReadAllText(shim).IndexOf(script,StringComparison.OrdinalIgnoreCase)<0 ||
+               !Present(Path.Combine(bin,@"node_modules\npm\bin",script))) return false;
+        }
+        return true;
+    }
+    static string External(string path,string root) {
+        try {
+            if(path.Length<=3 || path[1]!=':' || path[2]!='\\' || path.Contains(";")) return null;
+            string dir=Path.GetFullPath(path).TrimEnd('\\');
+            if(dir.Equals(root,StringComparison.OrdinalIgnoreCase) || dir.StartsWith(root+"\\",StringComparison.OrdinalIgnoreCase)) return null;
+            return dir;
+        } catch(Exception) {return null;}
+    }
+    public static Tools Detect(IEnumerable<string> paths,Func<string,int> major,string root=null,CancellationToken token=default(CancellationToken)) {
+        var list=paths.Select(p=>External(p,root)).Where(p=>p!=null).Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
+        Func<string,string> find=name=>list.SelectMany(p=>new[]{".exe",".cmd",".bat"}.Select(x=>Path.Combine(p,name+x))).FirstOrDefault(Provider);
+        var t=new Tools{Git=find("git"),Claude=find("claude"),Codex=find("codex")};
+        // Give resolved providers priority over broken shims earlier on PATH.
+        var bins=new[]{t.Claude,t.Codex}.Where(p=>p!=null).Select(Path.GetDirectoryName);
+        t.Search=String.Join(";",bins.Concat(list).Distinct(StringComparer.OrdinalIgnoreCase));
+        foreach(string dir in list) {
+            token.ThrowIfCancellationRequested();
+            string node=Path.Combine(dir,"node.exe");
+            if(!Present(node)) continue;
+            try {
+                if(major(node)<22) {t.OldNode=true;continue;}
+                if(Complete(dir)) {t.Node=node;return t;}
+            } catch(IOException) {} catch(UnauthorizedAccessException) {}
+        }
+        if(root!=null) {
+            string bin=PrivateRuntime.Native(root).Detect(token);
+            if(bin!=null) t.Node=Path.Combine(bin,"node.exe");
+        }
+        return t;
+    }
+    public static Tools Scan(CancellationToken token) {
         string path=Environment.GetEnvironmentVariable("Path",EnvironmentVariableTarget.Machine)+";"+
             Environment.GetEnvironmentVariable("Path",EnvironmentVariableTarget.User)+";"+Environment.GetEnvironmentVariable("Path")+
             @";%ProgramFiles%\nodejs;%ProgramFiles%\Git\cmd;%LOCALAPPDATA%\Programs\Git\cmd;%USERPROFILE%\.local\bin;%APPDATA%\npm;%LOCALAPPDATA%\Microsoft\WinGet\Links;%LOCALAPPDATA%\pnpm;%LOCALAPPDATA%\Volta\bin;%USERPROFILE%\.bun\bin;%USERPROFILE%\scoop\shims;%USERPROFILE%\.cargo\bin;%LOCALAPPDATA%\Programs\OpenAI\Codex\bin;%USERPROFILE%\.codex\bin;%USERPROFILE%\.claude\local";
-        string runtime=Path.Combine(Packages.Runtime,"node.exe");
-        if(File.Exists(runtime) && Packages.Matches(runtime,Packages.Hash)) path+=";"+Packages.Runtime;
-        return Detect(Environment.ExpandEnvironmentVariables(path).Split(';').Select(p=>p.Trim(' ','"')),p=>FileVersionInfo.GetVersionInfo(p).FileMajorPart);
+        return Detect(Environment.ExpandEnvironmentVariables(path).Split(';').Select(p=>p.Trim(' ','"')),p=>FileVersionInfo.GetVersionInfo(p).FileMajorPart,Packages.Runtime,token);
     }
     public ProcessStartInfo StartInfo(string root) {
         var info=new ProcessStartInfo(Node,@"server\main.js --hidden"){WorkingDirectory=root,CreateNoWindow=true,UseShellExecute=false};
-        info.EnvironmentVariables["PATH"]=Path.GetDirectoryName(Node)+";"+Search;
+        info.EnvironmentVariables["PATH"]=PrivateRuntime.ChildPath(Path.GetDirectoryName(Node),Search);
         return info;
     }
 }
@@ -112,7 +160,28 @@ class Window:Form {
         var link=Put(new LinkLabel{Text=label,LinkColor=violet,ActiveLinkColor=Color.White,VisitedLinkColor=violet},x,y,width,29);
         link.LinkClicked+=(s,e)=>Guard(()=>Process.Start(new ProcessStartInfo(url){UseShellExecute=true}));
     }
-    public void ToolsPage(bool auto) {ShowTools(packages.Scan(),auto);}
+    internal void Checking() {
+        Page("Checking your tools");
+        Say("Looking for Node.js, npm, npx, Git and assistants. Verifying a private runtime can take a moment.",175,95);
+        Put(new ProgressBar{Style=ProgressBarStyle.Marquee},38,284,496,12);
+        AcceptButton=CancelButton=null;
+        ResumeLayout();
+    }
+    public async void ToolsPage(bool auto) {
+        if(busy) return;
+        busy=true;
+        Checking();
+        try {
+            var t=await Task.Run(()=>packages.Scan(CancellationToken.None));
+            busy=false;
+            ShowTools(t,auto);
+        } catch(Exception) {
+            busy=false;
+            Page("Couldn’t check your tools");
+            Say("Check that Windows can read the Director AI Runtime folder and your installed tools. Close other setup windows and try again.",175,110);
+            ActionBar("Check again",()=>ToolsPage(false));
+        }
+    }
 
     internal bool AutoLaunch;
     string provider;
@@ -155,9 +224,9 @@ class Window:Form {
         }
         var change=Put(new LinkLabel{Text="Choose another assistant",LinkColor=violet},38,358,300,29);
         change.LinkClicked+=(s,e)=>SelectProvider(t,claude?"ChatGPT":"Claude");
-        ActionBar(found?"Open Director AI":"Check again",()=>{if(found) Launch(t);else ToolsPage(false);});
+        ActionBar(found?"Open Director AI":"Check again",()=>{if(found) Launch(null);else ToolsPage(false);});
         AutoLaunch=auto && found && setup.Guided(provider);
-        if(AutoLaunch) Shown+=(s,e)=>Launch(t);
+        if(AutoLaunch && Visible) Launch(t);
     }
 
     void Link(string label,int x,int w,Action click) {
@@ -170,27 +239,28 @@ class Window:Form {
         string url=node?"https://nodejs.org/en/download":git?"https://git-scm.com/install/windows":
             item==Packages.Claude?"https://code.claude.com/docs/en/setup":"https://developers.openai.com/codex/cli/";
         Page(node?"Run Director AI":git?"Save your project history":"Work with "+provider);
-        Say(node?(t.OldNode?"Your copy of Node.js is too old. ":"")+"Director AI needs a small runtime to start. Install a private copy of Node.js LTS for your account.":
+        Say(node?(t.OldNode?"Your copy of Node.js is too old. ":"")+"Director AI needs Node.js 22 or later with npm and npx. Install a private copy for your account.":
             git?"Director AI needs Git for Windows to create projects and keep versions you can return to.":
             "Install "+item+" to connect "+provider+" to Director AI. You can sign in when the app opens.",171,72);
         if(!available || error!=null) {
             Say(!available?"Windows Package Manager is unavailable. Use the official download page, then check again.":error,247,66);
             Guide("Official "+item+" page",url,38,317,492);
         } else {
-            Say(node?"Setup downloads Node.js from nodejs.org and verifies it before use. Your system version stays unchanged.":
+            Say(node?"Setup downloads Node.js LTS from nodejs.org and verifies all its files. Your system version stays unchanged.":
                 "Windows Package Manager will install "+item+" for your account. Review any prompts and required supporting packages in its window. No commands to type.",251,95);
         }
         if(available) Link("Check again",38,158,()=>ToolsPage(false));
         if(node) Guide("Node.js license","https://github.com/nodejs/node/blob/v26.15.1/LICENSE",217,354,230);
         if(!node && !git) Link("Switch assistant",217,240,()=>SelectProvider(t,provider=="Claude"?"ChatGPT":"Claude"));
         if(available) {
-            ActionBar((error==null?"Install ":"Retry ")+item,()=>Prepare(item));
+            ActionBar((error==null?"Install ":"Retry ")+item,()=>Prepare(item,t));
             AcceptButton=null;
         } else ActionBar("Check again",()=>ToolsPage(false));
     }
+    Label stage;
     internal void ProgressPage(string item,CancellationTokenSource cancel) {
         Page("Installing "+item);
-        Say(item==Packages.Node?"Downloading and checking the official Node.js runtime.":"Review the Windows Package Manager window. You can decline prompts or cancel there. Setup will check for the tool when the window closes.",175,95);
+        stage=Put(new Label{ForeColor=muted,Text=item==Packages.Node?"Checking for an existing runtime…":"Review the Windows Package Manager window. You can decline prompts or cancel there. Setup will check for the tool when the window closes."},36,175,506,95);
         Put(new ProgressBar{Style=ProgressBarStyle.Marquee},38,284,496,12);
         if(item==Packages.Node) {
             var stop=Put(new Button{Text="Cancel download",FlatStyle=FlatStyle.Flat},36,400,240,48);
@@ -200,7 +270,7 @@ class Window:Form {
         AcceptButton=null;
         ResumeLayout();
     }
-    async void Prepare(string item) {
+    async void Prepare(string item,Tools previous) {
         if(busy) return;
         busy=true;
         using(var cancel=new CancellationTokenSource()) {
@@ -208,16 +278,20 @@ class Window:Form {
             Tools result=null;
             string error=null;
             try {
-                result=await Task.Run(()=>packages.Install(item,provider,true,cancel.Token));
+                var label=stage;
+                IProgress<string> progress=new Progress<string>(message=>{if(!label.IsDisposed) label.Text=message;});
+                result=await Task.Run(()=>packages.Install(item,provider,true,cancel.Token,progress.Report));
                 if(Packages.Next(result,provider)==item) error="Installation finished but the tool was not found. Check again or reopen Director AI.";
             } catch(Exception ex) {
                 error=cancel.IsCancellationRequested?"Download cancelled. You can try again.":
                     ex is InvalidDataException?"The file failed verification. Setup discarded it. Try again or use the official page.":
+                    ex is System.Net.WebException?"Couldn’t download Node.js. Check your connection and try again.":
+                    item==Packages.Node?"Check free space and folder permissions. Close other setup windows, then retry.":
                     ex.Message=="WinGet returned 0x00000642"?"Installation cancelled. You can try again.":
                     "Installation stopped. Check your connection or retry. "+(ex.Message.StartsWith("WinGet")?ex.Message:"");
             } finally {busy=false;}
             Guard(()=>{
-                var current=result??packages.Scan();
+                var current=result??previous;
                 if(error!=null && Packages.Next(current,provider)==item) Offer(current,item,error);
                 else ShowTools(current,false);
             });
@@ -229,6 +303,12 @@ class Window:Form {
         Enabled=false;
         Text="Opening Director AI…";
         try {
+            if(tools==null) {
+                tools=await Task.Run(()=>packages.Scan(CancellationToken.None));
+                if(Packages.Next(tools,provider)!=null) {
+                    busy=false;Enabled=true;Text="Director AI";ShowTools(tools,false);return;
+                }
+            }
             var info=tools.StartInfo(setup.Root);
             await Task.Run(()=>{
                 using(var p=Process.Start(info)) {

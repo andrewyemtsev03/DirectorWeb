@@ -63,6 +63,60 @@ class Checks : Setup {
             if((proc.ExitCode==0)!=success) throw new Exception(args);
         }
     }
+    static void RuntimeCheck(string tmp) {
+        string root=Path.GetFullPath(".cache\\r"+Guid.NewGuid().ToString("N").Substring(0,8));
+        string legacy=Path.Combine(root,"26.15.1");
+        Directory.CreateDirectory(legacy);
+        File.WriteAllText(Path.Combine(legacy,"node.exe"),"legacy");
+        var runtime=PrivateRuntime.Native(root);
+        string zip=runtime.Url.EndsWith("arm64.zip")?"arm64.zip":"x64.zip";
+        string bin=legacy;
+        int downloads=0;
+        var pkg=new Packages {
+            Scan=t=>Tools.Detect(new[]{legacy,tmp,bin},p=>21,root,t),
+            Fetch=(t,progress)=>{
+                downloads++;
+                using(var archive=File.OpenRead(Path.Combine("runtime-tests",".cache",zip)))
+                    bin=runtime.Publish(archive,t,progress);
+            }
+        };
+        var token=CancellationToken.None;
+        try {
+            try {pkg.Install(Packages.Node,null,false,token);throw new Exception("consent");} catch(InvalidOperationException) {}
+            try {pkg.Install(Packages.Node,null,true,new CancellationToken(true));throw new Exception("cancel");} catch(OperationCanceledException) {}
+            Assert(downloads==0 && pkg.Scan(token).Node==null,"legacy ignored and no download without consent or after cancel");
+            using(var cancel=new CancellationTokenSource()) {
+                try {pkg.Install(Packages.Node,null,true,cancel.Token,s=>cancel.Cancel());throw new Exception("cancel");}
+                catch(OperationCanceledException) {}
+            }
+            Assert(pkg.Scan(token).Node==null,"cancel during extraction leaves no usable runtime");
+            var tools=pkg.Install(Packages.Node,null,true,token);
+            Assert(tools.Ready && tools.Node==Path.Combine(bin,"node.exe"),"private installation and readiness rescan");
+            string old=bin;
+            File.AppendAllText(Path.Combine(bin,@"node_modules\npm\bin\npm-cli.js"),"damage");
+            Assert(pkg.Scan(token).Node==null,"relaunch rejects corrupt private tree even on PATH");
+            tools=pkg.Install(Packages.Node,null,true,token);
+            Assert(bin!=old && Directory.Exists(old) && tools.Ready && !tools.Search.Contains(root),"repair without overwriting damaged generation");
+            var info=tools.StartInfo(tmp);
+            string search=info.EnvironmentVariables["PATH"];
+            info.EnvironmentVariables.Clear();
+            info.EnvironmentVariables["PATH"]=search;
+            info.EnvironmentVariables["PATHEXT"]=".EXE;.CMD";
+            info.EnvironmentVariables["SystemRoot"]=Environment.GetEnvironmentVariable("SystemRoot");
+            info.FileName=Path.Combine(Environment.SystemDirectory,"where.exe");
+            info.RedirectStandardOutput=true;
+            string work=Directory.CreateDirectory(Path.Combine(tmp,"child")).FullName;
+            info.WorkingDirectory=work;
+            foreach(string name in new[]{"node.exe","npm.cmd","npx.cmd"}) {
+                info.Arguments=name;
+                using(var child=System.Diagnostics.Process.Start(info)) {
+                    string lines=child.StandardOutput.ReadToEnd();
+                    child.WaitForExit();
+                    Assert(child.ExitCode==0 && lines.Split('\r','\n')[0]==Path.Combine(bin,name),"child resolves "+name);
+                }
+            }
+        } finally {if(Path.GetDirectoryName(root)==Path.GetFullPath(".cache")) Directory.Delete(root,true);}
+    }
     [STAThread] static int Main(string[] args) {
         try {
             Application.EnableVisualStyles();
@@ -88,8 +142,22 @@ class Checks : Setup {
             foreach(string s in new[]{"../escape","Director-AI/../escape","Director-AI/C:/a","Director-AI/..\\x","Director-AI//root","Director-AI/CON.txt","Director-AI/a./b"}) Rejected(()=>Relative(s),"reject "+s);
             var missing=Tools.Detect(new[]{tmp},p=>22);
             foreach(string f in new[]{"node.exe","git.exe","codex.cmd"}) File.WriteAllText(Path.Combine(tmp,f),"fixture");
+            Assert(Tools.Detect(new[]{tmp},p=>22).Node==null,"external bare Node rejected");
+            Directory.CreateDirectory(Path.Combine(tmp,@"node_modules\npm\bin"));
+            foreach(string n in new[]{"npm","npx"}) {
+                File.WriteAllText(Path.Combine(tmp,n+".cmd"),@"%~dp0\node_modules\npm\bin\"+n+"-cli.js");
+                File.WriteAllText(Path.Combine(tmp,@"node_modules\npm\bin",n+"-cli.js"),"fixture");
+            }
+            File.WriteAllText(Path.Combine(tmp,"codex.cmd"),@"%~dp0\codex.js");
+            Assert(!Tools.Detect(new[]{tmp},p=>22).Ready,"broken Codex shim refused");
+            File.WriteAllText(Path.Combine(tmp,"codex.js"),"fixture");
             var old=Tools.Detect(new[]{tmp},p=>21);
             Assert(!missing.Ready && !missing.OldNode && old.OldNode && !old.Ready,"missing tools and old Node");
+            string npx=Path.Combine(tmp,"npx.cmd");
+            string contents=File.ReadAllText(npx);
+            File.WriteAllText(npx,"broken");
+            Assert(Tools.Detect(new[]{tmp},p=>22).Node==null,"external broken npx refused");
+            File.WriteAllText(npx,contents);
             var ready=Tools.Detect(new[]{tmp},p=>22);
             var launch=ready.StartInfo(a.Root);
             Assert(ready.Ready && launch.WorkingDirectory==a.Root && launch.CreateNoWindow && !launch.UseShellExecute && launch.Arguments==@"server\main.js --hidden","Codex and hidden launch arguments");
@@ -101,7 +169,7 @@ class Checks : Setup {
             int calls=0,code=0;
             Tools state=neither;
             string command="";
-            var fake=new Packages{Winget=Path.Combine(tmp,"winget.exe"),RuntimeDir=tmp,Scan=()=>state,
+            var fake=new Packages{Winget=Path.Combine(tmp,"winget.exe"),Scan=t=>state,
                 Execute=info=>{
                     calls++;
                     command=info.Arguments;
@@ -130,15 +198,11 @@ class Checks : Setup {
             state=noGit;
             fake.Install(Packages.Git,null,true,token);
             Assert(command=="install --id Git.Git --exact --source winget --scope user --interactive","Git interactive user scope");
-            string part=Path.Combine(tmp,"sample.part"), target=Path.Combine(tmp,"verified.bin");
-            File.WriteAllText(part,"abc");
-            Rejected(()=>Packages.Publish(part,target,Packages.Hash,token),"reject wrong Node hash");
-            const string digest="ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad";
-            try {Packages.Publish(part,target,digest,new CancellationToken(true));} catch(OperationCanceledException) {}
-            Assert(!File.Exists(target),"cancel before publishing runtime");
-            Packages.Publish(part,target,digest,token);
-            Assert(File.Exists(target),"publish matching fixture only");
+            if(args.Contains("--runtime")) RuntimeCheck(tmp);
             using(var w=new Window(a,fake)) {
+                w.Checking();Capture(w,"checking");
+                using(var c=new CancellationTokenSource()){w.ProgressPage(Packages.Node,c);Capture(w,"runtime");}
+                w.Offer(missing,Packages.Node,"Download cancelled. You can try again.");Capture(w,"cancelled");
                 w.Welcome();Capture(w,"install");
                 w.ShowTools(noGit,false);Capture(w,"fallback");
                 File.WriteAllText(fake.Winget,"fixture");
