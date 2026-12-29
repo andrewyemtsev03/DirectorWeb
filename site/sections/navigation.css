@@ -1,0 +1,93 @@
+/* Keep the panorama visible through the resting header. */
+header.bar::before {
+  background: linear-gradient(115deg, #090611f7, #110921e8 70%, #0b0714f5);
+  backdrop-filter: blur(18px);
+  border-color: #be93ff33;
+}
+header.bar .brand img { filter: drop-shadow(0 0 10px #974dff55); }
+header.bar #menu a:not(.btn) {
+  position: relative;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  transition: color .16s;
+}
+header.bar #menu a.nav-guide { color: #dcc4ff; }
+header.bar #menu a:not(.btn):is(:hover, :focus-visible, [aria-current]) {
+  color: white;
+  text-shadow: 0 0 16px #ba83ffab;
+}
+header.bar #menu a:not(.btn)::after {
+  content: "";
+  position: absolute;
+  inset: auto 8% 2px;
+  height: 2px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, #8562ff, #f2dfff, #c279ff);
+  box-shadow: 0 0 10px #ac65ffb5;
+  opacity: 0;
+  transition: opacity .16s;
+}
+header.bar #menu a:is(:hover, :focus-visible, [aria-current])::after { opacity: 1; }
+header.bar #menu .small, header.bar .menu-button {
+  color: #faf6ff;
+  border: 1px solid #b991ff80;
+  background: linear-gradient(165deg, #9361e13d, #49218842);
+  box-shadow: inset 0 1px #f0e2ff30, 0 0 20px #863bff1f;
+}
+header.bar #menu .small:is(:hover, :focus-visible, [aria-current]),
+header.bar .menu-button:is(:hover, [aria-expanded="true"]) {
+  background-color: #40216b;
+  border-color: var(--edge);
+  box-shadow: 0 0 22px #863bff55;
+}
+@media (max-width: 940px) {
+  header.bar { padding-block: 8px; }
+  .js header.bar .menu-button {
+    display: grid;
+    place-content: center;
+    gap: 8px;
+    width: 48px;
+    height: 48px;
+    margin-right: 0;
+    border-radius: 12px;
+    cursor: pointer;
+  }
+  header.bar .menu-button i { border-radius: 2px; width: 22px; }
+  .js header.bar #menu {
+    background: radial-gradient(90% 110% at 100% 0%, #28134b, transparent), #090611;
+    border-color: #b576ff80;
+    padding-bottom: max(20px, env(safe-area-inset-bottom));
+    scroll-padding: 8px;
+    overscroll-behavior: contain;
+  }
+  .js header.bar #menu a:not(.btn)::after {
+    inset: auto 4px auto auto;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--edge);
+  }
+  .js header.bar #menu a:not(.btn) { padding-right: 18px; }
+  html:not(.js) header.bar #menu a:not(.btn) { min-height: auto; }
+}
+@media (max-height: 480px) and (max-width: 940px) {
+  .js header.bar.open #menu {
+    grid-template-columns: repeat(2, 1fr);
+    column-gap: 18px;
+    padding-block: 8px 14px;
+  }
+  .js header.bar #menu a:not(.btn) {
+    font-size: 16px;
+    padding-block: 8px;
+  }
+  .js header.bar #menu .small {
+    min-height: 44px;
+    grid-column: 1 / -1;
+    margin-top: 10px;
+  }
+}
+@media (forced-colors: active) {
+  header.bar #menu a[aria-current] { text-decoration: underline; }
+  header.bar .menu-button i { background: ButtonText; }
+}
