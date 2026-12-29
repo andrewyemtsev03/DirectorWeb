@@ -1,0 +1,155 @@
+#how-it-works {
+  --height: clamp(144px, 13vw, 214px);
+  --disc: clamp(58px, 4.7vw, 78px);
+  margin-top: calc(var(--gap) * .7);
+  padding-top: 30px;
+  text-align: center;
+  isolation: isolate;
+}
+#how-it-works h2 {
+  font-size: clamp(36px, 5.1vw, 88px);
+  letter-spacing: -.036em;
+  padding-bottom: .08em;
+  background: linear-gradient(#fff 28%, #f8f3ff 51%, #c6b2ee 86%, #8856cb);
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 2px #814fc372) drop-shadow(0 0 32px #a058ff38);
+}
+#how-it-works .lead {
+  max-width: 39em;
+  margin: 12px auto 0;
+  text-wrap: balance;
+}
+#how-it-works .track {
+  margin-top: clamp(28px, 3vw, 52px);
+}
+#how-it-works .track::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: calc(-1 * var(--height)) -15% auto;
+  height: calc(3 * var(--height));
+  background: radial-gradient(ellipse 51% 38%, #7326e03d, transparent),
+              radial-gradient(ellipse 31% 16% at 60% 43%, #264ef838, transparent),
+              radial-gradient(ellipse 29% 14% at 60% 58%, #b2209833, transparent);
+}
+#how-it-works svg {
+  position: absolute;
+  z-index: -1;
+  left: 12.5%;
+  width: 75%;
+  height: var(--height);
+  pointer-events: none;
+}
+#how-it-works .how-tall { display: none; }
+#how-it-works .how-halo {
+  filter: blur(4px) brightness(1.6);
+  opacity: .95;
+}
+#how-it-works .how-flash {
+  --beam-color: white;
+  stroke-dasharray: 0 200;
+  opacity: 0;
+}
+#how-it-works ol {
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0;
+  margin: 0;
+  padding: 0;
+}
+#how-it-works li { padding: 0 clamp(12px, 1.4vw, 26px); }
+#how-it-works li span {
+  display: grid;
+  place-items: center;
+  width: var(--disc);
+  height: var(--disc);
+  margin: calc((var(--height) - var(--disc)) / 2) auto calc((var(--height) - var(--disc)) / 2 + 18px);
+  border: 1px solid #e5d6ff;
+  border-radius: 50%;
+  color: white;
+  font: 550 calc(var(--disc) * .33)/1 var(--data);
+  background: radial-gradient(ellipse at 50% 120%, #7a35d9, #21103e 55%, #12092b 78%, #593991);
+  box-shadow: inset 0 0 12px #b48dff91, 0 0 0 6px #a87aff14, 0 0 0 7px #b389ff40,
+              0 0 14px #ac68ff, 0 0 56px #811cffaa;
+}
+#how-it-works h3 { font-size: clamp(19px, 1.55vw, 26px); }
+#how-it-works li p {
+  max-width: 31ch;
+  margin: 12px auto 0;
+  font-size: clamp(16px, 1.12vw, 19px);
+}
+#how-it-works > a {
+  display: inline-flex;
+  text-decoration: none;
+  align-items: center;
+  gap: 14px;
+  margin-top: clamp(28px, 3vw, 54px);
+  min-height: 46px;
+  font: 650 18px/1.3 var(--strip);
+  color: #e0ceff;
+}
+#how-it-works > a span { font: 24px/1 var(--data); }
+#how-it-works > a:hover { color: white; text-decoration: underline; }
+
+@media (max-width: 1000px) {
+  #how-it-works {
+    --disc: 42px;
+    --rail: clamp(44px, 15vw, 82px);
+    padding-top: 16px;
+  }
+  #how-it-works .track {
+    max-width: 530px;
+    margin: 40px auto 0;
+    text-align: left;
+  }
+  #how-it-works .track::before {
+    inset: -10% auto;
+    left: calc(var(--rail) / 2 - 150px);
+    width: 300px;
+    height: 120%;
+    background: radial-gradient(ellipse closest-side, #7120cc47, transparent);
+  }
+  #how-it-works .how-wide { display: none; }
+  /* Equal rows keep the split and convergence aligned with the numbered stops. */
+  #how-it-works .how-tall {
+    display: block;
+    width: var(--rail);
+    height: 75%;
+    top: calc(var(--disc) / 2);
+    left: 0;
+  }
+  #how-it-works ol { grid-template-columns: 1fr; grid-auto-rows: 1fr; }
+  #how-it-works li {
+    position: relative;
+    padding: 8px 0 24px calc(var(--rail) + 17px);
+  }
+  #how-it-works li span {
+    position: absolute;
+    margin: 0;
+    top: 0;
+    left: calc((var(--rail) - var(--disc)) / 2);
+  }
+  #how-it-works h3 { font-size: 21px; }
+  #how-it-works li p { margin: 7px 0 0; max-width: none; line-height: 1.5; }
+  #how-it-works > a { margin-top: 0; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  #how-it-works .seen .how-flash {
+    opacity: 1;
+    animation: how-brief 1.35s linear both;
+    --split: how-assignments 2.7s 1.2s linear both;
+  }
+}
+@keyframes how-brief {
+  from { stroke-dasharray: 16 200; stroke-dashoffset: 16; }
+  to { stroke-dasharray: 16 200; stroke-dashoffset: -101; }
+}
+@keyframes how-assignments {
+  from { stroke-dasharray: 8 200; stroke-dashoffset: 8; }
+  to { stroke-dasharray: 8 200; stroke-dashoffset: -101; }
+}
+@media (forced-colors: active) {
+  #how-it-works h2 { color: CanvasText; filter: none; }
+  #how-it-works li span { background: Canvas; }
+}
