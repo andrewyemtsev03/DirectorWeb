@@ -28,7 +28,11 @@ The release package.json has no install dependencies. Its batch file checks for 
 
 ## Verification record
 
-Final local candidate, 1,340,928 bytes, SHA-256 `ab77345762f635026a7209e6f12a1a8149ff71b94a0282d40ebbc5f9e61ff925`.
+Final local candidate, 1,344,000 bytes, SHA-256 `9f3d896e1d6fdb5a86ccb4add748a37c49ad5c1d5003cd2a757a74e2a733047e`.
+
+The upstream batch file offers installation only for missing Node. Setup also identifies an [old Node version](update.png) and directs the user to update it. Git is needed when creating projects. Setup checks both before showing the [assistant choice](choice.png). It suggests the sole detected provider if present. The [single-provider guide](provider.png) stays selected during rechecks and changes no provider settings. An explicit click opens documentation. The release's web/app.js also links Install to documentation. Sign in starts the selected login command from server/engines.js (claude auth login or codex login) in a command window. Follow the prompts and choose Check again in Director AI. The installer never signs anyone in.
+
+Additional isolated checks covered retaining Director/app data and a sibling project.crew folder, distinguishing old Node from missing Node, and rechecking the selected provider when the other one is installed. The install path stays outside Director/app because Electron may clean that directory.
 
 `node build.cjs --test` passed. Checks.cs loads the candidate to verify the entry point and embedded archive. A separate harness uses the same sources, fake registration and disposable installation, desktop and Start menu paths. It checked all 68 installed files, real .lnk creation and removal, desktop opt-out, duplicate install, rollback on registration failure, archive tampering, malformed paths, locked launcher, clean removal and preservation of fixture projects, edits and extra files. Node syntax checks passed for the extracted server scripts. A dummy Node entry point with an isolated environment confirmed hidden launch arguments, working directory and success/failure exits. Tool detection used fixtures for old and missing Node and either or neither provider.
 

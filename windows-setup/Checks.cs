@@ -57,7 +57,7 @@ class Checks : Setup {
             Assert(candidate.EntryPoint.DeclaringType.Name=="Setup","candidate entry point and embedded digest");
             string tmp=Path.GetFullPath(".cache\\test "+Guid.NewGuid().ToString("N"));
             Directory.CreateDirectory(tmp);
-            var a=new Checks{Root=Path.Combine(tmp,"Director AI"),Menu=Path.Combine(tmp,"Programs","Director AI.lnk"),Desktop=Path.Combine(tmp,"Desktop","Director AI.lnk")};
+            var a=new Checks{Root=Path.Combine(tmp,"Programs","Director AI"),Menu=Path.Combine(tmp,"Start","Director AI.lnk"),Desktop=Path.Combine(tmp,"Desktop","Director AI.lnk")};
             string entry=Path.Combine(tmp,@"server\main.js");
             Directory.CreateDirectory(Path.GetDirectoryName(entry));
             File.WriteAllText(entry,"process.exit(process.argv[2]==='--hidden' && process.env.LOCALAPPDATA===process.cwd() ? 0 : 1)");
@@ -73,17 +73,27 @@ class Checks : Setup {
             foreach(string s in new[]{"../escape","Director-AI/../escape","Director-AI/C:/a","Director-AI/..\\x","Director-AI//root"}) Rejected(()=>Relative(s),"reject "+s);
             var missing=Tools.Detect(new[]{tmp},p=>22);
             foreach(string f in new[]{"node.exe","git.exe","codex.cmd"}) File.WriteAllText(Path.Combine(tmp,f),"fixture");
-            Assert(!missing.Ready && !Tools.Detect(new[]{tmp},p=>21).Ready,"missing tools and old Node");
+            var old=Tools.Detect(new[]{tmp},p=>21);
+            Assert(!missing.Ready && !missing.OldNode && old.OldNode && !old.Ready,"missing tools and old Node");
             var ready=Tools.Detect(new[]{tmp},p=>22);
             var launch=ready.StartInfo(a.Root);
             Assert(ready.Ready && launch.WorkingDirectory==a.Root && launch.CreateNoWindow && !launch.UseShellExecute && launch.Arguments==@"server\main.js --hidden","Codex and hidden launch arguments");
             File.Delete(Path.Combine(tmp,"codex.cmd"));
-            Assert(!Tools.Detect(new[]{tmp},p=>22).Ready,"missing provider");
+            var neither=Tools.Detect(new[]{tmp},p=>22);
+            Assert(!neither.Ready,"missing provider");
             File.WriteAllText(Path.Combine(tmp,"claude.exe"),"fixture");
             Assert(Tools.Detect(new[]{tmp},p=>22).Ready,"Claude alone");
             using(var w=new Window(a)) {
                 w.Welcome();Capture(w,"install");
                 w.ShowTools(missing,false);Capture(w,"tools");
+                w.ShowTools(old,false);Capture(w,"update");
+                w.ShowTools(neither,false);Capture(w,"choice");
+                w.SelectProvider(neither,"ChatGPT");Capture(w,"provider");
+                w.SelectProvider(ready,"Claude");
+                Assert(w.AcceptButton.ToString().Contains("Check again"),"other provider cannot satisfy selected guide");
+                w.ShowTools(Tools.Detect(new[]{tmp},p=>22),false);
+                Assert(w.AcceptButton.ToString().Contains("Open Director AI"),"selected Claude detected on recheck");
+                w.SelectProvider(ready,"ChatGPT");
                 w.ShowTools(ready,false);Capture(w,"open");
                 w.UninstallPage();Capture(w,"remove");
             }
@@ -103,7 +113,9 @@ class Checks : Setup {
             Assert(!a.registered && !Directory.Exists(a.Root) && !File.Exists(a.Menu) && !File.Exists(a.Desktop),"clean removal");
             a.Install(false);
             Assert(!File.Exists(a.Desktop),"desktop opt out");
-            string[] keep={Path.Combine(tmp,"project.txt"),Path.Combine(a.Root,"notes.txt"),Path.Combine(a.Root,"README.md")};
+            Directory.CreateDirectory(Path.Combine(tmp,@"Director\app"));
+            Directory.CreateDirectory(Path.Combine(tmp,"project.crew"));
+            string[] keep={Path.Combine(tmp,@"Director\app\data.txt"),Path.Combine(tmp,@"project.crew\work.txt"),Path.Combine(tmp,"project.txt"),Path.Combine(a.Root,"notes.txt"),Path.Combine(a.Root,"README.md")};
             foreach(string p in keep) File.WriteAllText(p,"keep");
             a.Remove();
             Assert(keep.All(p=>File.ReadAllText(p)=="keep") && !a.Installed,"retain project, unknown and changed files");

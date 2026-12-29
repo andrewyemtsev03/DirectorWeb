@@ -9,13 +9,15 @@ using System.Threading.Tasks;
 
 class Tools {
     public string Node,Git,Claude,Codex,Search;
+    public bool OldNode;
     public bool Ready {get {return Node!=null && Git!=null && (Claude!=null || Codex!=null);}}
     public static Tools Detect(IEnumerable<string> paths,Func<string,int> major) {
         var list=paths.Where(p=>p.Length>3 && p[1]==':' && p[2]=='\\').Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
         Func<string,string> find=name=>list.SelectMany(p=>new[]{".exe",".cmd",".bat"}.Select(x=>Path.Combine(p,name+x))).FirstOrDefault(File.Exists);
+        var nodes=list.Select(p=>Path.Combine(p,"node.exe")).Where(File.Exists).ToArray();
         return new Tools {
             Search=String.Join(";",list),
-            Node=list.Select(p=>Path.Combine(p,"node.exe")).FirstOrDefault(p=>File.Exists(p) && major(p)>=22),
+            Node=nodes.FirstOrDefault(p=>major(p)>=22), OldNode=nodes.Length>0 && nodes.All(p=>major(p)<22),
             Git=find("git"), Claude=find("claude"),Codex=find("codex")
         };
     }
@@ -96,26 +98,61 @@ class Window:Form {
         link.LinkClicked+=(s,e)=>Guard(()=>Process.Start(new ProcessStartInfo(url){UseShellExecute=true}));
     }
     public void ToolsPage(bool auto) {ShowTools(Tools.Scan(),auto);}
+
+    string provider;
+    void Choose(Tools t,string name,int x) {
+        var button=Put(new Button{Text=name,FlatStyle=FlatStyle.Flat},x,248,240,46);
+        button.FlatAppearance.BorderColor=violet;
+        button.Click+=(s,e)=>SelectProvider(t,name);
+    }
+    internal void SelectProvider(Tools t,string name) {provider=name;ShowTools(t,false);}
     public void ShowTools(Tools t,bool auto) {
-        Page(t.Ready?"Ready to open":"Finish setting up");
-        if(t.Ready) {
-            Say("Node.js, Git and an AI tool were found.",179,46);
-            Say("Sign in with your provider",246,36,14,true);
-            Say("In Director AI, choose Sign in if prompted. Follow the steps in the terminal or browser that opens, then return to the app. Setup never asks for your password.",294,95);
-        } else {
-            Say("Director AI is installed. Open the official guides below for missing tools, finish their setup, then check again.",170,60);
-            Say(t.Node==null?"Needed":"Found",232,26,11,true);
-            Guide("Node.js 22+  ·  Choose LTS","https://nodejs.org/en/download",158,232,370);
-            Say(t.Git==null?"Needed":"Found",265,26,11,true);
-            Guide("Git for Windows","https://git-scm.com/install/windows",158,265,370);
-            Say(t.Claude==null && t.Codex==null?"Pick one":"Found",298,26,11,true);
-            Guide("Claude Code","https://code.claude.com/docs/en/setup",158,298,114);
-            Say("or",298,29,11,false,274,30);
-            Guide("ChatGPT (Codex CLI)","https://developers.openai.com/codex/cli/",308,298,225);
-            Say("The guides may ask you to use a terminal. Sign in with your provider when prompted.",338,58,10);
+        if(t.Node==null || t.Git==null) {
+            Page("Prepare your computer");
+            Say("Director AI is installed. Open the official page for each missing tool, run its Windows installer, then choose Check again.",171,59);
+            Say(t.Node!=null?"Found":t.OldNode?"Update":"Needed",239,27,11,true);
+            if(t.Node==null) Guide("Node.js 22+  -  Get the LTS installer","https://nodejs.org/en/download",145,239,395);
+            else Say("Node.js 22+",239,27,11,false,145,390);
+            Say(t.Git==null?"Needed":"Found",278,27,11,true);
+            if(t.Git==null) Guide("Git for Windows","https://git-scm.com/install/windows",145,278,390);
+            else Say("Git for Windows",278,27,11,false,145,390);
+            Say((t.OldNode?"Your Node.js version is too old to start Director AI. ":"Node.js runs Director AI. ")+"Git saves project history and is required to create a project.",326,67);
+            ActionBar("Check again",()=>ToolsPage(false));
+            return;
         }
-        ActionBar(t.Ready?"Open Director AI":"Check again",()=>{if(t.Ready) Launch(t);else ToolsPage(false);});
-        if(auto && t.Ready) Shown+=(s,e)=>Launch(t);
+        if(provider==null && (t.Claude==null)!=(t.Codex==null))
+            provider=t.Claude!=null?"Claude":"ChatGPT";
+        if(provider==null && auto && t.Ready) provider="ChatGPT";
+        if(provider==null) {
+            Page("Choose one assistant");
+            Say("Node.js and Git are ready. Choose the account you want help setting up. You only need one.",173,65);
+            Choose(t,"ChatGPT",38);
+            Choose(t,"Claude",296);
+            Say("This choice only changes these instructions. You can use either assistant in Director AI.",318,70);
+            var close=Put(new Button{Text="Close",FlatStyle=FlatStyle.Flat},386,400,152,48);
+            close.Click+=(s,e)=>Close();
+            CancelButton=close;
+            AcceptButton=null;
+            ResumeLayout();
+            return;
+        }
+        bool claude=provider=="Claude";
+        bool found=claude?t.Claude!=null:t.Codex!=null;
+        string tool=claude?"Claude Code":"Codex CLI";
+        Page(found?"Ready to open":"Set up "+provider);
+        if(found) {
+            Say("Node.js, Git and "+tool+" were found. If you are already signed in, you can start a project.",173,57);
+            Say("On the welcome screen, choose Sign in next to "+provider+". A command window starts the login for you. Follow the prompts there and in your browser.",235,80);
+            Say("Return to Director AI and choose Check again.",314,36,11,true);
+        } else {
+            Say("To use "+provider+", install "+tool+" for Windows. The link below opens the official instructions.",172,58);
+            Guide("Open the "+tool+" installation guide",claude?"https://code.claude.com/docs/en/setup":"https://developers.openai.com/codex/cli/",38,238,485);
+            Say("The guide may require a terminal command. After installation, come back here and choose Check again. In Director AI, Install also opens instructions.",274,80);
+        }
+        var change=Put(new LinkLabel{Text="Choose another assistant",LinkColor=violet},38,358,300,29);
+        change.LinkClicked+=(s,e)=>SelectProvider(t,claude?"ChatGPT":"Claude");
+        ActionBar(found?"Open Director AI":"Check again",()=>{if(found) Launch(t);else ToolsPage(false);});
+        if(auto && found) Shown+=(s,e)=>Launch(t);
     }
     async void Launch(Tools tools) {
         if(busy) return;
