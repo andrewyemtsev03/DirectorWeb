@@ -8,12 +8,26 @@ using System.Windows.Forms;
 using System.Threading;
 
 class Checks : Setup {
-    bool registered, fail;
-    protected override void Register(bool remove) {
-        registered=!remove;
-        if(!remove && fail) throw new IOException("fixture");
+    System.Collections.Generic.Dictionary<string,object> record;
+    bool registered {get{return record!=null;}}
+    string fail;
+    int moved;
+    protected override void SaveGuide(string name) {record[name]=1;}
+    protected override void Write(System.Collections.Generic.Dictionary<string,object> value) {
+        record=value;
+        if(fail=="write") {fail=null;throw new IOException("fixture");}
     }
-    protected override bool Registered(){return registered;}
+    protected override System.Collections.Generic.Dictionary<string,object> Read() {
+        return record==null?null:new System.Collections.Generic.Dictionary<string,object>(record);
+    }
+    protected override void MoveAside(string path,string backup) {
+        if(fail=="move" && ++moved==4) throw new IOException("fixture");
+        base.MoveAside(path,backup);
+    }
+    protected override void CreateLink(string path) {
+        base.CreateLink(path);
+        if(fail=="link") throw new IOException("fixture");
+    }
     static void Assert(bool ok,string name) {
         if(!ok) throw new Exception(name);
         Console.WriteLine("PASS "+name);
@@ -58,7 +72,7 @@ class Checks : Setup {
             Assert(candidate.EntryPoint.DeclaringType.Name=="Setup","candidate entry point and embedded digest");
             string tmp=Path.GetFullPath(".cache\\test "+Guid.NewGuid().ToString("N"));
             Directory.CreateDirectory(tmp);
-            var a=new Checks{Root=Path.Combine(tmp,"Programs","Director AI"),Menu=Path.Combine(tmp,"Start","Director AI.lnk"),Desktop=Path.Combine(tmp,"Desktop","Director AI.lnk")};
+            var a=new Checks{Data=Path.Combine(tmp,"Director"),Root=Path.Combine(tmp,"Programs","Director AI"),Menu=Path.Combine(tmp,"Start","Director AI.lnk"),Desktop=Path.Combine(tmp,"Desktop","Director AI.lnk")};
             string entry=Path.Combine(tmp,@"server\main.js");
             Directory.CreateDirectory(Path.GetDirectoryName(entry));
             File.WriteAllText(entry,"process.exit(process.argv[2]==='--hidden' && process.env.LOCALAPPDATA===process.cwd() ? 0 : 1)");
@@ -71,7 +85,7 @@ class Checks : Setup {
             string scripts=String.Join("\n",files.Where(f=>f.Key.StartsWith("server\\")).Select(f=>Encoding.UTF8.GetString(f.Value)));
             Assert(!scripts.Contains("Start Director.bat") && !scripts.Contains("-ExecutionPolicy") && scripts.Contains("relaunchCommand: "+(char)96+"\"$"+"{path.join(root, 'Director AI.exe')}\"") && scripts.Contains("$start = '\"{0}\"' -f $env:DIRECTOR_START"),"native relaunch and Windows policy");
             Rejected(()=>Verify(new MemoryStream(new byte[8])),"tampered payload");
-            foreach(string s in new[]{"../escape","Director-AI/../escape","Director-AI/C:/a","Director-AI/..\\x","Director-AI//root"}) Rejected(()=>Relative(s),"reject "+s);
+            foreach(string s in new[]{"../escape","Director-AI/../escape","Director-AI/C:/a","Director-AI/..\\x","Director-AI//root","Director-AI/CON.txt","Director-AI/a./b"}) Rejected(()=>Relative(s),"reject "+s);
             var missing=Tools.Detect(new[]{tmp},p=>22);
             foreach(string f in new[]{"node.exe","git.exe","codex.cmd"}) File.WriteAllText(Path.Combine(tmp,f),"fixture");
             var old=Tools.Detect(new[]{tmp},p=>21);
@@ -141,30 +155,121 @@ class Checks : Setup {
                 Assert(w.AcceptButton.ToString().Contains("Open Director AI"),"selected Claude detected on recheck");
                 w.SelectProvider(ready,"ChatGPT");
                 w.ShowTools(ready,false);Capture(w,"open");
+                w.Maintenance(Release);Capture(w,"repair");
+                w.Maintenance(new Version("2.1.3"));Capture(w,"upgrade");
                 w.UninstallPage();Capture(w,"remove");
             }
             Assert(calls==5,"rendering and choosing providers ran no commands");
-            a.fail=true;
+            string safe=a.Root;
+            a.Root=Path.Combine(args[1],"Director AI");
+            Rejected(()=>a.Install(false),"reject junction ancestor");
+            a.Root=safe;
+            a.fail="write";
             Rejected(()=>a.Install(true),"registration failure");
             Assert(!a.registered && !Directory.Exists(a.Root) && !File.Exists(a.Menu) && !File.Exists(a.Desktop),"rollback");
-            a.fail=false;
+            a.fail=null;
             a.Install(true);
             foreach(var f in files.Keys.Where(f=>f.StartsWith("server\\") && (f.EndsWith(".js") || f.EndsWith(".cjs"))))
                 NodeCheck(args[0],a.Root,"--check "+f,true);
             Console.WriteLine("PASS packaged server syntax");
             Assert(a.registered && File.Exists(a.Menu) && File.Exists(a.Desktop) && files.All(f=>File.ReadAllBytes(Path.Combine(a.Root,f.Key)).SequenceEqual(f.Value)),"all "+files.Count+" files and both shortcut files");
+            using(var w=new Window(a,fake)) {
+                w.ShowTools(ready,true);
+                Assert(!w.AutoLaunch && w.Controls.OfType<Label>().Any(l=>l.Text.Contains("Sign in next to ChatGPT")),"first relaunch explains login");
+                a.MarkGuided("ChatGPT");
+                w.ShowTools(ready,true);
+                Assert(w.AutoLaunch && !a.Guided("Claude"),"successful launch skips repeated guide per assistant");
+            }
+            string run=Path.Combine(a.Data,"running.json");
+            Directory.CreateDirectory(a.Data);
+            File.WriteAllText(run,"{\"pid\":"+System.Diagnostics.Process.GetCurrentProcess().Id+"}");
+            Rejected(()=>a.Remove(),"live detached PID");
+            Rejected(()=>a.Change(Release,false),"live PID prevents repair");
+            File.WriteAllText(run,"{\"pid\":2147483647}");
+            using(File.Create(Path.Combine(a.Data,"director.log"))) Rejected(()=>a.Remove(),"server startup log locked");
+            var snapshot=a.Read();
+            a.record["InstallLocation"]=tmp;
+            Rejected(()=>a.Remove(),"wrong registration");
+            a.record=a.Read();
+            a.record["InstallLocation"]=a.Root;
+            a.record["DisplayVersion"]="9.0.0";
+            Rejected(()=>a.Change(Release,false),"downgrade");
+            a.record=snapshot;
+            var menuBytes=File.ReadAllBytes(a.Menu);
+            foreach(string stage in new[]{"move","write"}) {
+                a.fail=stage;
+                Rejected(()=>a.Remove(),"remove failure "+stage);
+                Assert(a.registered && File.Exists(a.Desktop) && File.ReadAllBytes(a.Menu).SequenceEqual(menuBytes) &&
+                    files.All(p=>File.ReadAllBytes(Path.Combine(a.Root,p.Key)).SequenceEqual(p.Value)),"full rollback "+stage);
+            }
+            string missingFile=Path.Combine(a.Root,"web","index.html");
+            File.Delete(missingFile);
+            File.Delete(a.Menu);
+            a.fail="link";
+            Rejected(()=>a.Change(Release,false),"shortcut save failure");
+            Assert(!File.Exists(missingFile) && !File.Exists(a.Menu) && a.registered,"repair rollback");
+            a.fail=null;
+            a.Change(Release,false);
+            Assert(File.Exists(missingFile) && File.Exists(a.Menu) && a.Guided("ChatGPT"),"repair missing app file and shortcut");
+            string current=Self;
+            Self=Path.GetFullPath(".cache/rebuild.exe");
+            Assert(!File.ReadAllBytes(Self).SequenceEqual(files["Director AI.exe"]),"distinct build fixture");
+            a.Change(Release,false);
+            Assert(File.ReadAllBytes(a.Launcher).SequenceEqual(File.ReadAllBytes(Self)),"same version rebuild");
+            Self=current;
+            File.Delete(a.Launcher);
+            a.Change(Release,false);
+            Assert(a.Installed,"missing launcher restored");
+            string prior=Path.GetFullPath(".cache/prior.exe");
+            if(File.Exists(prior)) {
+                File.Copy(prior,a.Launcher,true);
+                a.record.Remove("DirectorManifest1");
+                a.record.Remove("GuidedChatGPT");
+                a.Change(Release,false);
+                Assert(File.ReadAllBytes(a.Launcher).SequenceEqual(files["Director AI.exe"]),"legacy candidate migration");
+            }
+            var intact=a.Read();
+            a.record["DirectorManifest1"]=(string)a.record["DirectorManifest1"]+"\n"+new string('0',64)+" ..\\project.txt";
+            Rejected(()=>a.Remove(),"unsafe manifest path");
+            a.record=intact;
+            byte[] previous=Encoding.UTF8.GetBytes("fixture previous build");
+            File.WriteAllBytes(a.Launcher,previous);
+            Func<byte[],string> hash=b=>BitConverter.ToString(System.Security.Cryptography.SHA256.Create().ComputeHash(b)).Replace("-","");
+            a.record["DirectorManifest1"]=((string)a.record["DirectorManifest1"]).Replace(hash(files["Director AI.exe"]),hash(previous));
+            string page=Path.Combine(a.Root,@"web\index.html");
+            File.WriteAllBytes(page,previous);
+            a.record["DirectorManifest1"]=((string)a.record["DirectorManifest1"]).Replace(hash(files[@"web\index.html"]),hash(previous));
+            string extra=Path.Combine(a.Root,"private.txt");
+            File.WriteAllText(extra,"unchanged");
+            a.record["DisplayVersion"]="2.1.3";
+            a.fail="write";
+            Rejected(()=>a.Change(new Version("2.1.3"),false),"upgrade registry failure");
+            Assert(a.Previous().ToString()=="2.1.3" && File.ReadAllBytes(a.Launcher).SequenceEqual(previous) && File.ReadAllBytes(page).SequenceEqual(previous),"previous version restored");
+            a.Change(a.Previous(),false);
+            Assert(a.Previous()==Release && File.ReadAllBytes(a.Launcher).SequenceEqual(files["Director AI.exe"]),"upgrade to current");
+            Assert(File.ReadAllBytes(page).SequenceEqual(files[@"web\index.html"]) && File.ReadAllText(extra)=="unchanged","upgrade updates package and retains unknown file");
+            File.Delete(extra);
             Rejected(()=>a.Install(false),"duplicate installation");
             using(File.Open(a.Launcher,FileMode.Open,FileAccess.Read,FileShare.None))
                 Rejected(()=>a.Remove(),"locked launcher");
             a.Remove();
             Assert(!a.registered && !Directory.Exists(a.Root) && !File.Exists(a.Menu) && !File.Exists(a.Desktop),"clean removal");
+            File.WriteAllText(a.Menu,"foreign");
+            Rejected(()=>a.Install(false),"foreign shortcut");
+            Assert(!Directory.Exists(a.Root) && File.ReadAllText(a.Menu)=="foreign","collision leaves original untouched");
+            File.Delete(a.Menu);
             a.Install(false);
             Assert(!File.Exists(a.Desktop),"desktop opt out");
             Directory.CreateDirectory(Path.Combine(tmp,@"Director\app"));
             Directory.CreateDirectory(Path.Combine(tmp,"project.crew"));
             string[] keep={Path.Combine(tmp,@"Director\app\data.txt"),Path.Combine(tmp,@"project.crew\work.txt"),Path.Combine(tmp,"project.txt"),Path.Combine(a.Root,"notes.txt"),Path.Combine(a.Root,"README.md")};
             foreach(string p in keep) File.WriteAllText(p,"keep");
+            Rejected(()=>a.Change(Release,false),"edited package collision");
+            File.AppendAllText(a.Menu,"custom");
+            var edited=File.ReadAllBytes(a.Menu);
             a.Remove();
+            Assert(File.ReadAllBytes(a.Menu).SequenceEqual(edited),"edited shortcut retained");
+            Rejected(()=>a.Install(false),"retained folder blocks adoption");
             Assert(keep.All(p=>File.ReadAllText(p)=="keep") && !a.Installed,"retain project, unknown and changed files");
             if(Path.GetDirectoryName(tmp)==Path.GetFullPath(".cache")) Directory.Delete(tmp,true);
             return 0;
