@@ -20,6 +20,15 @@
 <link rel="preload" href="fonts/saira-latin-wdth-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/geist-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
+<style>
+  @media (min-width: 941px) and (max-width: 1080px) {
+    .bar nav { gap: 1.2vw; }
+    .bar nav a:not(.btn) { font-size: 14px; }
+  }
+  @media (max-width: 360px) {
+    #download-link { font-size: 16px; padding-inline: 12px; }
+  }
+</style>
 <script>document.documentElement.classList.add('js')</script>
 <script src="light.js" defer></script>
 <script src="main.js" defer></script>
@@ -37,6 +46,7 @@
     <a href="#crew">The crew</a>
     <a href="#tools">Tools</a>
     <a href="#questions">Questions</a>
+    <a href="tutorial.html">Tutorial</a>
     <a class="btn main small" href="#download">Download</a>
   </nav>
 </header>
@@ -157,7 +167,7 @@
   <div class="qa">
     <details open><summary><h3>Do I need to know how to code?</h3></summary><p>No. You describe what you want in your own words. The first setup does have a few technical steps, and we list them under <a href="#download">Download</a>.</p></details>
     <details><summary><h3>Do I need a Claude or ChatGPT account?</h3></summary><p>Yes, at least one of them. By default, agents use the Claude or ChatGPT subscription you’re signed in to. If it reaches its limit, those agents wait and then carry on. You need ChatGPT for pictures.</p></details>
-    <details><summary><h3>Where are my files, and who sees my work?</h3></summary><p>Your chats, pictures and tool keys are plain files on your own computer. The work itself is sent to the AI services you use. If you choose to use GitHub or agents that run in the cloud, work is sent there too.</p></details>
+    <details><summary><h3>Where are my files, and who sees my work?</h3></summary><p>Your chats, pictures and tool keys are plain files on your computer. The AI services you use receive your work. If your project is already connected to GitHub, Director AI sends every change to GitHub unless you turn this off in Settings. If you enable cloud agents, they also receive your work.</p></details>
     <details><summary><h3>What if the AI gets something wrong?</h3></summary><p>It can happen. The Director reviews work before it goes in, but check the result yourself too. You can ask for changes or undo them.</p></details>
   </div>
 </section>
@@ -170,14 +180,13 @@
   <div class="wrap">
     <h2>What’s your first project?</h2>
     <p class="lead">Download Director AI, describe your idea and meet your crew.</p>
-    <!-- THE DOWNLOAD ADDRESS. This is the only place it appears; change it here. -->
-    <a class="btn main big" id="download-link" href="https://github.com/andrewyemtsev03/Director">Get the ZIP on GitHub ↗</a>
-    <p class="fine">Earlier version for Windows, macOS and Linux · No installer</p>
+    <a class="btn main big" id="download-link" href="https://github.com/andrewyemtsev03/Director/releases/latest/download/Director-AI-Windows.zip">Download for Windows (ZIP)</a>
+    <p class="fine">On macOS or Linux? <a href="https://github.com/andrewyemtsev03/Director#install-and-start">Get the source on GitHub</a>. Open a terminal in the Director source folder and run <code>sh start.sh</code>.</p>
 
     <div class="before" id="before-you-start">
       <div class="needs">
         <h3>Before you start</h3>
-        <p>There’s no installer yet, so the first setup takes a little patience. You need three things:</p>
+        <p>You need three things to run Director AI.</p>
         <ul>
           <li><strong><a href="https://nodejs.org/en/download">Node.js</a> 22 or newer</strong>, which the app runs on. On Windows, the start file offers to install it for you.</li>
           <li><strong><a href="https://git-scm.com/downloads">Git</a></strong>, which keeps your project’s history.</li>
@@ -188,12 +197,11 @@
       <div class="start">
         <h3>Then start the app</h3>
         <ol>
-          <li>On the GitHub page, choose <strong>Code</strong>, then <strong>Download ZIP</strong>.</li>
-          <li>Unzip the folder anywhere you like.</li>
-          <li>On Windows, double-click <code>Start Director.bat</code>. On macOS or Linux, run <code>./start.sh</code> in a terminal.</li>
+          <li>On <strong>Windows</strong>, right-click the ZIP and choose <strong>Extract All</strong>. Windows may warn you about the downloaded start file. Before running it, check that the ZIP came from the official Director AI release on GitHub.</li>
+          <li>In the extracted folder, double-click <code>Start Director.bat</code>.</li>
           <li>If the app shows <strong>Sign in</strong>, click it and follow the steps.</li>
         </ol>
-        <p class="fine">The download still uses the app’s earlier name, Director. Some features may differ from the demo.</p>
+        <p class="fine">Ready to try it? Follow the guide to <a href="tutorial.html">Your first project</a>.</p>
       </div>
     </div>
   </div>
