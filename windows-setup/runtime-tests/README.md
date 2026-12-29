@@ -1,8 +1,8 @@
 # Private runtime handoff
 
-This is a standalone module for the installer owner. It is not wired into the shared build or candidate. No package manager, registry, global PATH, system TLS settings, app data or credentials are used by this module.
+The shared build and candidate now use this module. See the [installer README](../README.md) for combined verification. No package manager, registry, global PATH, system TLS settings, app data or credentials are used by this module.
 
-## Integrate after review
+## Integration requirements
 
 1. Compile `PrivateRuntime.cs` into the GUI and test harness with .NET Framework 4.8 and `/r:System.IO.Compression.dll`. Ensure the host targets .NET Framework 4.8 for OS TLS defaults. With legacy csc, check the host's assembly-level TargetFramework attribute and runtime configuration. Test HTTPS from the actual host before release. Leave certificate verification and Windows policy enabled.
 2. Pass a dedicated local root such as `Path.Combine(Local, @"Programs\Director AI Runtime")` to `PrivateRuntime.Native(root)`. Keep this separate from app files, projects and Electron data. Use a short local path without junctions. Allow room for the roughly 100-character npm subpaths plus the staging directory under legacy MAX_PATH.
@@ -53,4 +53,4 @@ The test uses a new directory under the ignored local .cache folder. No extracte
 | [x64](https://nodejs.org/dist/v26.15.1/node-v26.15.1-win-x64.zip) | d2547f11d5f9b9d227c73ae32ce7c47ea9acfdf1fe77421268909c5e0c37de1e |
 | [ARM64](https://nodejs.org/dist/v26.15.1/node-v26.15.1-win-arm64.zip) | 41319cc1ed09ff2ec785fcc23343867d03e9479c5ebed3546a7fa50fb220729a |
 
-Local checks passed for missing runtime, unsafe paths, bad archive, cancellation before download and after extraction, full x64 and ARM64 validation, PATH order, npm corruption, missing npx, failed staging, retry beside an exclusively locked file, preservation of extra files and recovery after restoring npx. Live GUI networking, execution of the downloaded runtime and native ARM64 operation remain untested. No host installation was performed.
+Local checks passed for missing runtime, unsafe paths, bad archive, cancellation before download and after extraction, full x64 and ARM64 validation, PATH order, npm corruption, missing npx, failed staging, retry beside an exclusively locked file, preservation of extra files and recovery after restoring npx. The integrated EXE passed its HTTPS HEAD diagnostic. Live GUI transfer, execution of the downloaded runtime and native ARM64 operation remain untested. No host installation was performed.

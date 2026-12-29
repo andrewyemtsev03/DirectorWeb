@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.IO;
 using System.IO.Compression;
 using System.Collections.Generic;
@@ -8,6 +8,7 @@ using System.Linq;
 using System.Text;
 using System.Windows.Forms;
 
+[assembly:System.Runtime.Versioning.TargetFramework(".NETFramework,Version=v4.8")]
 [assembly:AssemblyTitle("Director AI Setup")]
 [assembly:AssemblyVersion("2.1.4.0")]
 [assembly:AssemblyProduct("Director AI")]
@@ -75,6 +76,17 @@ partial class Setup {
         return files;
     }
     [STAThread] static void Main(string[] args) {
+        // Explicit build diagnostic. No installation, UI or account access.
+        if(args.SequenceEqual(new[]{"/test-runtime-https"})) {
+            try {
+                if(System.Net.ServicePointManager.SecurityProtocol!=(System.Net.SecurityProtocolType)0) Environment.Exit(2);
+                var request=(System.Net.HttpWebRequest)System.Net.WebRequest.Create(PrivateRuntime.Native(Path.GetFullPath(".")).Url);
+                request.Method="HEAD";request.AllowAutoRedirect=false;request.Timeout=20000;
+                using(var response=(System.Net.HttpWebResponse)request.GetResponse())
+                    if(response.StatusCode!=System.Net.HttpStatusCode.OK) Environment.Exit(3);
+            } catch(System.Net.WebException ex) {Environment.Exit(10+(int)ex.Status);} catch {Environment.Exit(4);}
+            return;
+        }
         Application.EnableVisualStyles();
         try {
             var setup=Current();
@@ -93,7 +105,11 @@ partial class Setup {
             using(var lease=installed?File.OpenRead(Self):null)
             using(var window=new Window(setup)) {
                 if(remove) window.UninstallPage();
-                else if(installed) window.ToolsPage((Control.ModifierKeys & Keys.Shift)==0);
+                else if(installed) {
+                    bool auto=(Control.ModifierKeys & Keys.Shift)==0;
+                    window.Checking();
+                    window.Shown+=(s,e)=>window.ToolsPage(auto);
+                }
                 else if(prior!=null) window.Maintenance(prior);
                 else window.Welcome();
                 Application.Run(window);
