@@ -1,0 +1,114 @@
+using System;
+using System.IO;
+using System.Linq;
+using System.Text;
+using System.Drawing;
+using System.Reflection;
+using System.Windows.Forms;
+
+class Checks : Setup {
+    bool registered, fail;
+    protected override void Register(bool remove) {
+        registered=!remove;
+        if(!remove && fail) throw new IOException("fixture");
+    }
+    protected override bool Registered(){return registered;}
+    static void Assert(bool ok,string name) {
+        if(!ok) throw new Exception(name);
+        Console.WriteLine("PASS "+name);
+    }
+    static void Rejected(Action action,string name) {
+        try {action();} catch(IOException){Assert(true,name);return;}
+        catch(InvalidDataException){Assert(true,name);return;}
+        throw new Exception(name);
+    }
+    static void Capture(Window w,string page) {
+        using(var b=new Bitmap(w.ClientSize.Width,w.ClientSize.Height)) {
+            using(var g=Graphics.FromImage(b)) {
+                g.Clear(w.BackColor);
+                foreach(Control c in w.Controls) {
+                    using(var child=new Bitmap(c.Width,c.Height)) {
+                        c.DrawToBitmap(child,c.ClientRectangle);
+                        g.DrawImageUnscaled(child,c.Location);
+                    }
+                }
+            }
+            b.Save(page+".png",System.Drawing.Imaging.ImageFormat.Png);
+        }
+    }
+    static void NodeCheck(string node,string root,string args,bool success) {
+        var info=new Tools{Node=node,Search=""}.StartInfo(root);
+        info.Arguments=args;
+        info.EnvironmentVariables.Clear();
+        info.EnvironmentVariables["SystemRoot"]=Environment.GetEnvironmentVariable("SystemRoot");
+        foreach(string name in new[]{"USERPROFILE","HOME","TMP","TEMP","APPDATA","LOCALAPPDATA"})
+            info.EnvironmentVariables[name]=root;
+        using(var proc=System.Diagnostics.Process.Start(info)) {
+            if(!proc.WaitForExit(10000)) {proc.Kill();proc.WaitForExit();throw new Exception("Fixture timeout");}
+            if((proc.ExitCode==0)!=success) throw new Exception(args);
+        }
+    }
+    [STAThread] static int Main(string[] args) {
+        try {
+            Application.EnableVisualStyles();
+            Self=Path.GetFullPath("Director-AI-Setup.exe");
+            var candidate=Assembly.LoadFile(Self);
+            using(var s=candidate.GetManifestResourceStream("payload")) Verify(s);
+            Assert(candidate.EntryPoint.DeclaringType.Name=="Setup","candidate entry point and embedded digest");
+            string tmp=Path.GetFullPath(".cache\\test "+Guid.NewGuid().ToString("N"));
+            Directory.CreateDirectory(tmp);
+            var a=new Checks{Root=Path.Combine(tmp,"Director AI"),Menu=Path.Combine(tmp,"Programs","Director AI.lnk"),Desktop=Path.Combine(tmp,"Desktop","Director AI.lnk")};
+            string entry=Path.Combine(tmp,@"server\main.js");
+            Directory.CreateDirectory(Path.GetDirectoryName(entry));
+            File.WriteAllText(entry,"process.exit(process.argv[2]==='--hidden' && process.env.LOCALAPPDATA===process.cwd() ? 0 : 1)");
+            NodeCheck(args[0],tmp,new Tools{Node=args[0],Search=""}.StartInfo(tmp).Arguments,true);
+            File.WriteAllText(entry,"process.exit(7)");
+            NodeCheck(args[0],tmp,@"server\main.js --hidden",false);
+            Console.WriteLine("PASS isolated Node fixture success and failure exits");
+            var files=Payload();
+            Assert(files.ContainsKey(@"server\main.js") && files.ContainsKey(@"web\index.html") && files.ContainsKey("package.json"),"release entry points");
+            string scripts=String.Join("\n",files.Where(f=>f.Key.StartsWith("server\\")).Select(f=>Encoding.UTF8.GetString(f.Value)));
+            Assert(!scripts.Contains("Start Director.bat") && !scripts.Contains("-ExecutionPolicy") && scripts.Contains("relaunchCommand: "+(char)96+"\"$"+"{path.join(root, 'Director AI.exe')}\"") && scripts.Contains("$start = '\"{0}\"' -f $env:DIRECTOR_START"),"native relaunch and Windows policy");
+            Rejected(()=>Verify(new MemoryStream(new byte[8])),"tampered payload");
+            foreach(string s in new[]{"../escape","Director-AI/../escape","Director-AI/C:/a","Director-AI/..\\x","Director-AI//root"}) Rejected(()=>Relative(s),"reject "+s);
+            var missing=Tools.Detect(new[]{tmp},p=>22);
+            foreach(string f in new[]{"node.exe","git.exe","codex.cmd"}) File.WriteAllText(Path.Combine(tmp,f),"fixture");
+            Assert(!missing.Ready && !Tools.Detect(new[]{tmp},p=>21).Ready,"missing tools and old Node");
+            var ready=Tools.Detect(new[]{tmp},p=>22);
+            var launch=ready.StartInfo(a.Root);
+            Assert(ready.Ready && launch.WorkingDirectory==a.Root && launch.CreateNoWindow && !launch.UseShellExecute && launch.Arguments==@"server\main.js --hidden","Codex and hidden launch arguments");
+            File.Delete(Path.Combine(tmp,"codex.cmd"));
+            Assert(!Tools.Detect(new[]{tmp},p=>22).Ready,"missing provider");
+            File.WriteAllText(Path.Combine(tmp,"claude.exe"),"fixture");
+            Assert(Tools.Detect(new[]{tmp},p=>22).Ready,"Claude alone");
+            using(var w=new Window(a)) {
+                w.Welcome();Capture(w,"install");
+                w.ShowTools(missing,false);Capture(w,"tools");
+                w.ShowTools(ready,false);Capture(w,"open");
+                w.UninstallPage();Capture(w,"remove");
+            }
+            a.fail=true;
+            Rejected(()=>a.Install(true),"registration failure");
+            Assert(!a.registered && !Directory.Exists(a.Root) && !File.Exists(a.Menu) && !File.Exists(a.Desktop),"rollback");
+            a.fail=false;
+            a.Install(true);
+            foreach(var f in files.Keys.Where(f=>f.StartsWith("server\\") && (f.EndsWith(".js") || f.EndsWith(".cjs"))))
+                NodeCheck(args[0],a.Root,"--check "+f,true);
+            Console.WriteLine("PASS packaged server syntax");
+            Assert(a.registered && File.Exists(a.Menu) && File.Exists(a.Desktop) && files.All(f=>File.ReadAllBytes(Path.Combine(a.Root,f.Key)).SequenceEqual(f.Value)),"all "+files.Count+" files and both shortcut files");
+            Rejected(()=>a.Install(false),"duplicate installation");
+            using(File.Open(a.Launcher,FileMode.Open,FileAccess.Read,FileShare.None))
+                Rejected(()=>a.Remove(),"locked launcher");
+            a.Remove();
+            Assert(!a.registered && !Directory.Exists(a.Root) && !File.Exists(a.Menu) && !File.Exists(a.Desktop),"clean removal");
+            a.Install(false);
+            Assert(!File.Exists(a.Desktop),"desktop opt out");
+            string[] keep={Path.Combine(tmp,"project.txt"),Path.Combine(a.Root,"notes.txt"),Path.Combine(a.Root,"README.md")};
+            foreach(string p in keep) File.WriteAllText(p,"keep");
+            a.Remove();
+            Assert(keep.All(p=>File.ReadAllText(p)=="keep") && !a.Installed,"retain project, unknown and changed files");
+            if(Path.GetDirectoryName(tmp)==Path.GetFullPath(".cache")) Directory.Delete(tmp,true);
+            return 0;
+        } catch(Exception e) {Console.Error.WriteLine(e);return 1;}
+    }
+}
