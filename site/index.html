@@ -10,7 +10,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Director AI">
 <meta property="og:locale" content="en_US">
-<meta property="og:title" content="You bring the idea. An AI crew makes it with you.">
+<meta property="og:title" content="Director AI | Direct your AI crew.">
 <meta property="og:description" content="Describe a project, and an AI lead plans it and runs the crew. You make the choices. A desktop app for Windows, macOS and Linux.">
 <meta name="twitter:card" content="summary">
 <!-- Add once the site has an address, because these need full URLs: canonical, og:url, og:image (then twitter:card can be summary_large_image). -->
@@ -43,24 +43,22 @@
 
 <main id="main" tabindex="-1">
 
-<section class="hero scene" data-wa="19" data-wb="2.5" data-spread="1.16" data-flow="1">
-  <canvas class="light" aria-hidden="true"></canvas>
+<section class="hero scene">
   <div class="hero-text">
-    <h1><span>You bring the idea.</span> <span>An AI crew makes it with you.</span></h1>
-    <p class="lead">Director AI is a desktop app: describe a website, game, story or other project, and an AI lead plans the work and brings in a crew of AI agents to do it.</p>
-    <div class="actions">
-      <a class="btn main big" href="#download">Download Director AI</a>
-      <a class="more" href="#how-it-works">See how it works</a>
-    </div>
-    <p class="fine">For Windows, macOS and Linux</p>
+    <h1>Direct your <span>AI crew.</span></h1>
+    <p class="lead">Director AI is a desktop app that turns your idea into a plan. A crew of AI agents works in parallel while you steer.</p>
+    <a class="btn main big" href="#download"><span aria-hidden="true">↓</span> Download the app</a>
+    <p class="fine">Windows · macOS · Linux</p>
   </div>
-  <div class="mark" aria-hidden="true"><b></b><img src="logo.svg" alt="" width="124" height="124"><i data-a></i></div>
-  <i class="split" data-b aria-hidden="true"></i>
+  <div class="projector" aria-hidden="true">
+    <canvas class="curtain"></canvas>
+    <div class="mark"><img src="logo.svg" alt="" width="124" height="124"></div>
+  </div>
   <div class="window-room">
     <figure class="window">
-      <i data-f0></i><i data-f1></i>
       <img src="media/app/studio.webp" width="3200" height="2000" fetchpriority="high" alt="The Director AI window. On the left, the Director shows three art styles for a lighthouse game and asks which to use. On the right, three agents are working, one is waiting for review, one is next and one is finished.">
     </figure>
+    <p class="caption">Lighthouse · Staged demo</p>
   </div>
 </section>
 
@@ -101,7 +99,7 @@
 <section class="crew scene" id="crew" data-wa="38" data-wb="3" data-spread="1.1" data-flow="1">
   <canvas class="light" aria-hidden="true"></canvas>
   <div class="wrap">
-    <h2>Many hands, one lead</h2>
+    <h2>One lead. Many agents.</h2>
     <div class="crew-light" aria-hidden="true"><i data-a></i><i data-b></i></div>
     <figure class="glass-shot crew-shot">
       <i data-f0></i><i data-f1></i>
@@ -164,16 +162,17 @@
   </div>
 </section>
 
-<section class="get scene" id="download" data-wa="120" data-wb="13" data-spread="1" data-flow="-1">
-  <canvas class="light" aria-hidden="true"></canvas>
-  <i class="get-f0" data-f0 aria-hidden="true"></i><i class="get-f1" data-f1 aria-hidden="true"></i><i class="get-out" data-a aria-hidden="true"></i>
+<section class="get scene" id="download">
+  <div class="projector" aria-hidden="true">
+    <canvas class="curtain"></canvas>
+    <div class="mark"><img src="logo.svg" alt="" width="124" height="124"></div>
+  </div>
   <div class="wrap">
-    <div class="mark" aria-hidden="true"><b></b><img src="logo.svg" alt="" width="124" height="124"><i data-b></i></div>
     <h2>What’s your first project?</h2>
     <p class="lead">Download Director AI, describe your idea and meet your crew.</p>
     <!-- THE DOWNLOAD ADDRESS. This is the only place it appears; change it here. -->
-    <a class="btn main big" id="download-link" href="https://github.com/andrewyemtsev03/Director">Download from GitHub</a>
-    <p class="fine">A zip file for Windows, macOS and Linux</p>
+    <a class="btn main big" id="download-link" href="https://github.com/andrewyemtsev03/Director">Get the ZIP on GitHub ↗</a>
+    <p class="fine">Earlier version for Windows, macOS and Linux · No installer</p>
 
     <div class="before" id="before-you-start">
       <div class="needs">
@@ -194,7 +193,7 @@
           <li>On Windows, double-click <code>Start Director.bat</code>. On macOS or Linux, run <code>./start.sh</code> in a terminal.</li>
           <li>If the app shows <strong>Sign in</strong>, click it and follow the steps.</li>
         </ol>
-        <p class="fine">The download still uses the app’s earlier name, Director. It’s the same app.</p>
+        <p class="fine">The download still uses the app’s earlier name, Director. Some features may differ from the demo.</p>
       </div>
     </div>
   </div>
@@ -206,5 +205,9 @@
   <nav aria-label="Footer"><a href="#how-it-works">How it works</a><a href="#examples">What you can make</a><a href="#questions">Questions</a><a href="#download">Download</a></nav>
   <p class="fine">Product names mentioned on this page belong to their owners. Mentioning them does not mean they endorse Director AI.</p>
 </footer>
+<dialog aria-label="Lighthouse staged demo">
+  <form method="dialog"><span>Lighthouse · Staged demo</span><button autofocus>Close</button></form>
+  <div class="pan" tabindex="0" role="region" aria-label="Enlarged screenshot, scroll to explore"><img alt=""></div>
+</dialog>
 </body>
 </html>
