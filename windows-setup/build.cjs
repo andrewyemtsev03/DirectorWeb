@@ -18,10 +18,21 @@ const svg = file=>fs.readFileSync(file,'utf8').replaceAll('\r','');
 if(svg('.cache/director.svg')!==svg('../site/logo.svg')) throw Error('Artwork mismatch');
 const compile = (...args)=>run(path.join(process.env.WINDIR,'Microsoft.NET/Framework64/v4.0.30319/csc.exe'),
   '/nologo','/optimize+','/codepage:65001','/r:System.IO.Compression.dll','/resource:.cache\\app.zip,payload',
-  '/resource:.cache\\director.png,mark','/win32icon:.cache\\director.ico',...args,'Setup.cs','Window.cs','Packages.cs');
+  '/resource:.cache\\director.png,mark','/win32icon:.cache\\director.ico',...args,'Setup.cs','Maintenance.cs','Window.cs','Packages.cs');
 compile('/target:winexe','/out:Director-AI-Setup.exe');
 console.log('Setup SHA256',digest('Director-AI-Setup.exe'));
 if(process.argv.includes('--test')) {
   compile('/target:exe','/out:.cache\\Checks.exe','/main:Checks','Checks.cs');
-  run(path.resolve('.cache/Checks.exe'),process.execPath);
+  compile('/target:winexe','/out:.cache\\rebuild.exe');
+  const temp=fs.mkdtempSync(path.resolve('.cache/junction-'));
+  const junction=path.join(temp,'linked');
+  fs.mkdirSync(path.join(temp,'original'));
+  try {
+    fs.symlinkSync(path.join(temp,'original'),junction,'junction');
+    run(path.resolve('.cache/Checks.exe'),process.execPath,junction);
+  } finally {
+    if(fs.existsSync(junction)) fs.unlinkSync(junction);
+    fs.rmdirSync(path.join(temp,'original'));
+    fs.rmdirSync(temp);
+  }
 }

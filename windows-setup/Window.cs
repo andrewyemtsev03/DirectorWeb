@@ -91,6 +91,16 @@ class Window:Form {
     void Guard(Action action) {
         try {action();} catch(Exception e) {MessageBox.Show(this,e.Message,"Director AI",MessageBoxButtons.OK,MessageBoxIcon.Warning);}
     }
+    void Result() {
+        if(setup.Notice!=null) MessageBox.Show(this,setup.Notice,"Director AI");
+    }
+    public void Maintenance(Version prior) {
+        string verb=prior==Setup.Release?"Repair":"Update";
+        Page(verb+" Director AI");
+        Say("Installed version "+prior+". Quit Director AI. Closing its window can leave work running in the background.",176,78);
+        Say("Setup restores missing files and shortcuts. If a local change blocks the "+verb.ToLowerInvariant()+", setup will ask you to move that file aside. Your projects and settings stay in place.",268,115);
+        ActionBar(verb+" Director AI",()=>{setup.Change(prior,false);Result();ToolsPage(false);},"Cancel");
+    }
     public void Welcome() {
         Page("Install Director AI");
         Say("Set up Director AI for your Windows account. Find it in the Start menu whenever you want to begin.",176,64);
@@ -104,6 +114,7 @@ class Window:Form {
     }
     public void ToolsPage(bool auto) {ShowTools(packages.Scan(),auto);}
 
+    internal bool AutoLaunch;
     string provider;
     void Choose(Tools t,string name,int x) {
         var button=Put(new Button{Text=name,FlatStyle=FlatStyle.Flat},x,248,240,46);
@@ -116,7 +127,10 @@ class Window:Form {
         if(needed!=null) {Offer(t,needed,null);return;}
         if(provider==null && (t.Claude==null)!=(t.Codex==null))
             provider=t.Claude!=null?"Claude":"ChatGPT";
-        if(provider==null && auto && t.Ready) provider="ChatGPT";
+        if(provider==null && auto && t.Ready) {
+            if(setup.Guided("ChatGPT")) provider="ChatGPT";
+            else if(setup.Guided("Claude")) provider="Claude";
+        }
         if(provider==null) {
             Page("Choose one assistant");
             Say("Node.js and Git are ready. Choose the account you want help setting up. You only need one.",173,65);
@@ -137,12 +151,13 @@ class Window:Form {
         if(found) {
             Say("Node.js, Git and "+tool+" were found. If you are already signed in, you can start a project.",173,57);
             Say("On the welcome screen, choose Sign in next to "+provider+". A command window starts the login for you. Follow the prompts there and in your browser.",235,80);
-            Say("Return to Director AI and choose Check again.",314,36,11,true);
+            Say("Choose Check again in Director AI. Hold Shift while opening Director AI to see this guide again.",314,46,11,true);
         }
         var change=Put(new LinkLabel{Text="Choose another assistant",LinkColor=violet},38,358,300,29);
         change.LinkClicked+=(s,e)=>SelectProvider(t,claude?"ChatGPT":"Claude");
         ActionBar(found?"Open Director AI":"Check again",()=>{if(found) Launch(t);else ToolsPage(false);});
-        if(auto && found) Shown+=(s,e)=>Launch(t);
+        AutoLaunch=auto && found && setup.Guided(provider);
+        if(AutoLaunch) Shown+=(s,e)=>Launch(t);
     }
 
     void Link(string label,int x,int w,Action click) {
@@ -221,6 +236,7 @@ class Window:Form {
                         throw new IOException("Director AI did not confirm startup. Check Node.js and try again. See %LOCALAPPDATA%\\Director\\director.log for details.");
                 }
             });
+            try {setup.MarkGuided(provider);} catch(Exception) { /* Show the guide again if saving failed. */ }
             busy=false;
             Close();
         } catch(Exception e) {
@@ -230,8 +246,8 @@ class Window:Form {
     }
     public void UninstallPage() {
         Page("Remove Director AI?");
-        Say("Choose Quit Director in the app menu before continuing. This removes the app and its shortcuts for your account.",180,84);
+        Say("Quit Director AI. Use the app menu before continuing. This removes the app and its shortcuts for your account.",180,84);
         Say("Your projects, chats, settings and separately installed tools will stay on this computer.",285,78);
-        ActionBar("Uninstall",()=>{setup.Remove();Close();},"Cancel");
+        ActionBar("Uninstall",()=>{setup.Remove();Result();Close();},"Cancel");
     }
 }
