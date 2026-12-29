@@ -14,3 +14,5 @@ Include a friendly beginner walkthrough on the website. Show a concrete staged e
 ## Section redesigns
 The owner requested a dedicated designer for each of three pictured sections. Preserve the approved opening. Give How it works, What you can make, and The crew distinct visual stories that share the panorama's violet light, typography and real demo. Prioritize clarity, responsive layouts and accessible interactions.
 The owner expanded dedicated design ownership to every homepage section, including navigation and footer. Lina's approved opening and June's tutorial stay intact. Each section should have a clear purpose and share the same type, spacing, visual language and motion restraint. Alternate bold moments with quiet, readable sections. Preserve verified Windows ZIP, setup, privacy and tutorial links.
+## Hosting
+Owner requests publication through DirectorWeb and Vercel only AFTER the website is finished, integrated and tested. Verify destination and access before publishing. Only the public site should be served, never design, review or workspace files. No paid actions. Director coordinates deployment.
