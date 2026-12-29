@@ -7,10 +7,10 @@ if (navigator.clipboard?.writeText) {
   copyButton.addEventListener('click', async () => {
     try {
       await navigator.clipboard.writeText(promptText.textContent);
-      feedback.textContent = 'Copied. Paste it into Director AI.';
+      feedback.textContent = 'Copied. Paste it into Project brief.';
     } catch {
       window.getSelection().selectAllChildren(promptText);
-      feedback.textContent = 'Use your device’s Copy command on the selected message.';
+      feedback.textContent = 'Copy the selected message, then paste it into Project brief.';
     }
   });
 }
