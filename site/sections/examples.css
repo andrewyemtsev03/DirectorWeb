@@ -1,0 +1,118 @@
+#examples {
+  margin-top: var(--gap);
+  text-align: center;
+  max-width: 1440px;
+}
+#examples .lead { margin: 18px auto 0; max-width: 48em; }
+#examples .fine { margin-top: 20px; }
+#examples .ex-defs { position: absolute; }
+#examples .ex-picker {
+  display: none;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  margin: clamp(24px, 3vw, 44px) auto 22px;
+}
+#examples label { position: relative; cursor: pointer; }
+#examples input {
+  position: absolute;
+  opacity: 0;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  cursor: pointer;
+}
+#examples label span {
+  display: block;
+  padding: 12px clamp(14px, 2vw, 34px);
+  font: 600 clamp(16px, 1.2vw, 19px)/1.25 var(--strip);
+  font-stretch: 112%;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  color: var(--soft);
+}
+#examples label:hover span { background: #ffffff0b; color: white; }
+#examples input:checked + span {
+  color: white;
+  border-color: #c990ffa8;
+  background: linear-gradient(#a96aff47, #6518db47);
+  box-shadow: inset 0 -2px 0 var(--edge), 0 0 25px #971fff38;
+}
+#examples input:focus-visible + span { outline: 2px solid white; outline-offset: 2px; }
+#examples .ex-stage {
+  display: grid;
+  isolation: isolate;
+  text-align: left;
+  border: 1px solid #bd91ff47;
+  border-top-color: #d4b4ff77;
+  border-radius: 24px;
+  background: linear-gradient(120deg, #211035e8, #0b0715ed 53%, #170b30de);
+  box-shadow: 0 -16px 92px #7715f51a;
+  overflow: hidden;
+}
+#examples .ex-project {
+  --ink: #c697ff;
+  display: grid;
+  grid-template-columns: 54% 46%;
+  align-items: center;
+  background: radial-gradient(ellipse 32% 77% at 77% 50%, color-mix(in srgb, var(--ink) 25%, transparent), transparent),
+              radial-gradient(ellipse 42% 90% at 76% 72%, #690eff30, transparent);
+}
+#examples #ex-1 { --ink: #ffbe88; }
+#examples #ex-2 { --ink: #ff92ce; }
+#examples #ex-3 { --ink: #87e6d7; }
+#examples #ex-4 { --ink: #7dcfff; }
+#examples .ex-project svg {
+  grid-column: 2;
+  grid-row: 1;
+  width: 100%;
+  color: var(--ink);
+  filter: drop-shadow(0 0 5px color-mix(in srgb, var(--ink) 36%, transparent));
+}
+#examples .ex-flare { fill: white; stroke: white; filter: drop-shadow(0 0 8px white); }
+#examples .ex-copy { padding: clamp(30px, 4vw, 66px) 0 clamp(30px, 4vw, 66px) clamp(32px, 4.4vw, 72px); }
+#examples .ex-index {
+  color: var(--ink);
+  font: 500 13px/1.5 var(--data);
+  text-transform: uppercase;
+  letter-spacing: .09em;
+}
+#examples h3 { font-size: clamp(26px, 2.4vw, 38px); margin: 14px 0; }
+#examples blockquote { color: #e2daef; font-size: clamp(18px, 1.5vw, 24px); line-height: 1.5; text-wrap: pretty; }
+
+/* Share one grid cell so changing the prompt never moves the next section.
+   Older browsers without :has show all five examples in reading order. */
+@supports selector(:has(*)) {
+  #examples .ex-picker { display: flex; }
+  #examples .ex-project { grid-area: 1 / 1; visibility: hidden; }
+  #examples:has([aria-controls="ex-0"]:checked) #ex-0,
+  #examples:has([aria-controls="ex-1"]:checked) #ex-1,
+  #examples:has([aria-controls="ex-2"]:checked) #ex-2,
+  #examples:has([aria-controls="ex-3"]:checked) #ex-3,
+  #examples:has([aria-controls="ex-4"]:checked) #ex-4 { visibility: visible; }
+}
+@media (max-width: 740px) {
+  #examples .ex-picker { max-width: 365px; gap: 4px; margin-bottom: 16px; }
+  #examples label span { padding: 11px 2.8vw; font-size: 16px; }
+  #examples .ex-project {
+    grid-template-columns: 100%;
+    grid-template-rows: auto 1fr;
+    background: radial-gradient(ellipse 65% 42% at 50% 20%, color-mix(in srgb, var(--ink) 24%, transparent), transparent);
+  }
+  #examples .ex-project svg { grid-column: 1; max-width: 340px; justify-self: center; }
+  #examples .ex-copy { padding: 0 clamp(18px, 6vw, 40px) 28px; align-self: start; }
+  #examples .ex-index { font-size: 12px; }
+  #examples h3 { font-size: clamp(21px, 6vw, 27px); margin: 9px 0; }
+  #examples blockquote { font-size: 17px; }
+}
+@media (forced-colors: active) {
+  #examples input:checked + span { border: 2px solid Highlight; text-decoration: underline; }
+}
+
+@media (max-width: 360px) {
+  #examples h2 { font-size: 8.5vw; }
+  #examples .ex-copy { padding-inline: 16px; }
+  #examples h3 { font-size: 20px; font-stretch: 110%; }
+  #examples blockquote { font-size: 16px; }
+}
